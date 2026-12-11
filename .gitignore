@@ -8,3 +8,8 @@ build/
 .vscode/
 state.ini
 dev/
+dist/
+__pycache__/
+# personal game configurations never belong in the repository
+controls*.sii
+*.sii.bak
