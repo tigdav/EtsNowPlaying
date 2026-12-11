@@ -3,6 +3,26 @@
 
 namespace ep {
 
+// [gamepad]: media control with an XInput controller (modifier + right stick / play button).
+struct GamepadSettings {
+    bool enabled = true;              // enabled: 0 = the whole feature is off (no polling, no radio commands)
+    std::string modifier = "LB";      // modifier: button(s) to hold, e.g. LB, RB, LB+RB
+    std::string playPause = "X";      // play_pause: button for play/pause while the modifier is held
+    int controller = -1;              // controller: XInput slot 1..4, 0 = the first one that is connected
+    int pollHz = 60;                  // poll_hz
+    int activatePercent = 65;         // stick_activate: stick travel that triggers a direction
+    int releasePercent = 25;          // stick_release: stick travel under which the direction is let go
+    int volumeStep = 5;               // volume_step: percent per step (player volume)
+    int repeatDelayMs = 400;          // repeat_delay_ms: volume repeats after holding this long
+    int repeatIntervalMs = 150;       // repeat_interval_ms: then every this many milliseconds
+    bool requireFocus = true;         // require_focus: only while the game window is in front
+    bool ignoreWhenPaused = true;     // ignore_when_paused: not while the game is paused (menus)
+    bool radioControl = true;         // radio_control: commands may go to the game's radio
+    bool idlePlayRadio = true;        // idle_play_radio: nothing to control -> play/pause switches the radio on
+    bool osd = true;                  // osd: volume indicator on the cabin screen
+    int osdMs = 2000;                 // osd_ms
+};
+
 // User settings from <plugin folder>\EtsNowPlaying.ini. Missing keys are added with their defaults.
 struct Settings {
     bool flipVertical = true;       // [screen] flip_vertical: the game samples the screen texture upside down
@@ -15,6 +35,7 @@ struct Settings {
     int autoFit = 1;                // [screen] auto_fit: 0 off, 1 fit the picture to each truck's display, 2 measure only
     bool extraSources = true;       // [radio] extra_sources: use the optional EtsNowPlaying.sources.ini
     bool textureFinder = false;     // [debug] texture_finder: developer tool (Ctrl+Shift+F6..F9), not in the default ini
+    GamepadSettings gamepad;
 };
 
 void LoadSettings(const std::wstring& dir);

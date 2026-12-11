@@ -4,6 +4,7 @@
 #include "d3d11_hooks.h"
 #include "engine_hooks.h"
 #include "extra_sources.h"
+#include "gamepad.h"
 #include "log.h"
 #include "media.h"
 #include "net_hooks.h"
@@ -177,6 +178,10 @@ void WatchTick() {
 
 SCSAPI_VOID OnFrameEnd(const scs_event_t, const void* const, const scs_context_t) { WatchTick(); }
 
+SCSAPI_VOID OnPaused(const scs_event_t event, const void* const, const scs_context_t) {
+    ep::GamepadSetGamePaused(event == SCS_TELEMETRY_EVENT_paused);
+}
+
 SCSAPI_VOID OnConfiguration(const scs_event_t, const void* const info, const scs_context_t) {
     const auto* c = static_cast<const scs_telemetry_configuration_t*>(info);
     if (c && c->id && strcmp(c->id, "truck") == 0 && g_truckTick.load() == 0) g_truckTick = GetTickCount64();
@@ -247,7 +252,13 @@ extern "C" SCSAPI_RESULT scs_telemetry_init(const scs_u32_t version,
         if (p->register_for_event) {
             p->register_for_event(SCS_TELEMETRY_EVENT_configuration, OnConfiguration, nullptr);
             p->register_for_event(SCS_TELEMETRY_EVENT_frame_end, OnFrameEnd, nullptr);
+            // The game starts paused and sends "started" once the simulation runs.
+            if (p->register_for_event(SCS_TELEMETRY_EVENT_paused, OnPaused, nullptr) == SCS_RESULT_ok &&
+                p->register_for_event(SCS_TELEMETRY_EVENT_started, OnPaused, nullptr) == SCS_RESULT_ok) {
+                ep::GamepadSetGamePaused(true);
+            }
         }
+        ep::GamepadStart();
     } catch (...) {
         ep::Logf("exception during init");
     }
@@ -256,6 +267,7 @@ extern "C" SCSAPI_RESULT scs_telemetry_init(const scs_u32_t version,
 
 extern "C" SCSAPI_VOID scs_telemetry_shutdown(void) {
     ep::Logf("shutdown");
+    ep::GamepadStop();  // first: its commands go to the media thread and the radio input device
     ep::NetHooksDisable();
     ep::EngineHooksDisable();
     ep::D3D11HooksDisable();
