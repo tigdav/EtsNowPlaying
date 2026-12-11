@@ -13,6 +13,8 @@ add_library(minhook STATIC
     third_party/minhook/src/hde/hde64.c)
 target_include_directories(minhook PUBLIC third_party/minhook/include)
 
+option(ETSNP_BUILD_TESTS "Build the unit tests (tests/)" ON)
+
 # Platform-independent logic of the gamepad media control: no game, no XInput, no COM. Shared by the plugin and the tests.
 add_library(etsnp_core STATIC
     src/gamepad_logic.cpp)
@@ -51,3 +53,12 @@ target_compile_options(EtsNowPlaying PRIVATE /utf-8 /EHsc /permissive- /W3)
 target_link_libraries(EtsNowPlaying PRIVATE
     etsnp_core minhook d3d11 dxgi d2d1 dwrite windowscodecs winhttp ws2_32 windowsapp shell32 ole32)
 
+if(ETSNP_BUILD_TESTS)
+    enable_testing()
+    add_executable(etsnp_tests tests/test_main.cpp tests/test_gamepad_logic.cpp)
+    target_link_libraries(etsnp_tests PRIVATE etsnp_core)
+    if(MSVC)
+        target_compile_options(etsnp_tests PRIVATE /utf-8 /EHsc /permissive- /W4)
+    endif()
+    add_test(NAME etsnp_tests COMMAND etsnp_tests)
+endif()
