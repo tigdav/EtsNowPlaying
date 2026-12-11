@@ -7,6 +7,7 @@
 #include "log.h"
 #include "media.h"
 #include "net_hooks.h"
+#include "radio_input.h"
 #include "radio_tracker.h"
 #include "renderer.h"
 #include "station_logo.h"
@@ -20,6 +21,7 @@
 // The SDK header declares the entry points without extern "C"; the game looks them up by plain name.
 extern "C" {
 #include <scssdk_telemetry.h>
+#include <scssdk_input.h>
 }
 
 #include <MinHook.h>
@@ -266,5 +268,17 @@ extern "C" SCSAPI_VOID scs_telemetry_shutdown(void) {
     ep::SafeModeEndClean();
     // Hooks stay installed (they pass through) because the module is pinned and the game is exiting.
 }
+
+// Input SDK: a semantical device through which gamepad commands reach the game's radio (see radio_input.h). The game
+// calls this independently of the telemetry init, possibly before it.
+extern "C" SCSAPI_RESULT scs_input_init(const scs_u32_t version, const scs_input_init_params_t* const params) {
+    try {
+        return ep::RadioInputInit(version, params);
+    } catch (...) {
+        return SCS_RESULT_generic_error;
+    }
+}
+
+extern "C" SCSAPI_VOID scs_input_shutdown(void) { ep::RadioInputShutdown(); }
 
 BOOL APIENTRY DllMain(HMODULE, DWORD, LPVOID) { return TRUE; }
