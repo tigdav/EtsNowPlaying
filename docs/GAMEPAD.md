@@ -19,11 +19,18 @@ Without LB the gamepad works exactly as before. The buttons, thresholds and timi
 The same one the cabin screen shows, and only that one:
 
 1. **The game's radio** while it plays (and for a moment while it switches stations).
-2. Otherwise **the music app** (`app_filter`, Spotify by default) whether it plays or is paused.
-3. Nothing plays: the source that played last. After switching the radio off with LB + X, LB + X switches it on again;
-   after pausing Spotify, LB + X resumes it.
-4. Nothing at all (no radio, no music app open): LB + X switches the radio on (`idle_play_radio=1`); the other combos
-   do nothing and the screen shows "Volume not available".
+2. Otherwise **the music app** (`app_filter`, Spotify by default) whose track is on the screen, whether it plays or
+   is paused. So with the radio off and Spotify paused, LB + X resumes Spotify.
+3. The screen shows "Nothing playing" (no radio, no music app): LB + X switches the radio on (`idle_play_radio=1`);
+   the other combos do nothing and the screen shows "Volume not available".
+
+Switching is automatic: switch the radio on and the combos go to the radio, switch it off and they go back to the
+music app.
+
+> [!IMPORTANT]
+> If the radio *also* reacts while Spotify is controlled, your `controls.sii` still binds the gamepad to the radio:
+> the game itself switches it, not the plugin (`diag.log` shows `-> player` and no `RADIO-INPUT press`). See
+> [Prepare controls.sii](#prepare-controlssii-once).
 
 Volume of the music app is the app's own volume in the Windows volume mixer (Core Audio), never the system volume, and
 never the game's volume. The radio volume is the game's own radio volume (the same as its radio volume keys).

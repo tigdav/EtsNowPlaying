@@ -7,8 +7,8 @@
 - Gamepad media control (XInput, no extra program): hold LB, then right stick up/down for volume (repeats while held),
   left/right for previous/next and X for play/pause. Without LB the gamepad works as before. See
   [docs/GAMEPAD.md](docs/GAMEPAD.md).
-- Commands go to the source the cabin screen shows: the game's radio while it plays, otherwise the music app. Never to
-  both.
+- Commands go to the source the cabin screen shows: the game's radio while it plays, otherwise the music app (also
+  when paused, so LB + X resumes it with the radio off). Never to both.
 - Music app volume through the Windows volume mixer (per app, Core Audio), not the system volume.
 - Radio commands (next/previous station, volume, on/off) through an SCS input SDK "semantical" device; the DLL now also
   exports `scs_input_init` / `scs_input_shutdown`.
