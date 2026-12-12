@@ -16,8 +16,6 @@
 
 ### Changed
 
-- Mouse control on the screen (`[touch] enabled`) is now off by default; set it to `1` to click the buttons. An
-  existing `EtsNowPlaying.ini` keeps its value.
 - With `source_switch=1` (default) a short LB + X is play/pause when X is let go, not when it is pressed, so that a
   long hold never also pauses. `source_switch=0` restores the old behaviour.
 

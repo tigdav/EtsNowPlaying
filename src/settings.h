@@ -34,7 +34,7 @@ struct Settings {
     bool logoOnly = false;          // [radio] cover_mode=logo: always the station logo (or your own picture), never a song cover
     int radioStaleMs = 2500;        // [radio] pause_after_ms: no stream data for this long = radio paused
     int radioHoldMs = 600;          // [radio] switch_hold_ms: keep the radio screen this long after a stream ends
-    bool touch = false;             // [touch] enabled (off by default): click the buttons on the screen with the mouse
+    bool touch = true;              // [touch] enabled: click the buttons on the screen with the mouse
     int autoFit = 1;                // [screen] auto_fit: 0 off, 1 fit the picture to each truck's display, 2 measure only
     bool extraSources = true;       // [radio] extra_sources: use the optional EtsNowPlaying.sources.ini
     bool textureFinder = false;     // [debug] texture_finder: developer tool (Ctrl+Shift+F6..F9), not in the default ini
