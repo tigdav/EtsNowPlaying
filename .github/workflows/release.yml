@@ -39,7 +39,8 @@ jobs:
           obj=$(gh api "repos/$REPO/git/ref/tags/$TAG" --jq '.object.type + " " + .object.sha')
           set -- $obj
           if [ "$1" != "tag" ]; then echo "::error::$TAG is not an annotated tag"; exit 1; fi
-          expected=$(gh api "repos/$REPO/git/tags/$2" --jq .message | sed -n 's/^DLL SHA256: *\([0-9a-fA-F]\{64\}\) *$/\1/p' | head -1 | tr 'A-F' 'a-f')
+          gh api "repos/$REPO/git/tags/$2" --jq .message > "$RUNNER_TEMP/notes.md"
+          expected=$(sed -n 's/^DLL SHA256: *\([0-9a-fA-F]\{64\}\) *$/\1/p' "$RUNNER_TEMP/notes.md" | head -1 | tr 'A-F' 'a-f')
           if [ -z "$expected" ]; then echo "::error::the tag message has no 'DLL SHA256: <hash>' line"; exit 1; fi
           echo "EXPECTED=$expected" >> "$GITHUB_ENV"
 
@@ -63,5 +64,5 @@ jobs:
 
       - name: Create the draft release
         run: |
-          gh release create "$TAG" out/* --repo "$REPO" --verify-tag --draft --notes-from-tag \
+          gh release create "$TAG" out/* --repo "$REPO" --verify-tag --draft --notes-file "$RUNNER_TEMP/notes.md" \
             --title "EtsNowPlaying $TAG (gamepad fork build)"
