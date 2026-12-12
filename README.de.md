@@ -42,7 +42,7 @@
 | **Spotify und andere Player** | Cover, Titel, Interpret, Album, Fortschrittsbalken und Play/Pause. Der Player kann im Hintergrund bleiben |
 | **Schaltet selbst um** | Radio an zeigt das Radio, Radio aus zeigt deinen Musik-Player |
 | **Klicken zum Steuern** | Zurück, Play/Pause, Weiter und Spulen mit der Maus, direkt auf dem Display |
-| **Gamepad-Steuerung** | LB halten: rechter Stick für Lautstärke und Zurück/Weiter, X für Play/Pause, X halten wechselt Musik-App ↔ Radio. Für Radio und Musik-App ([Details, englisch](docs/GAMEPAD.md)) |
+| **Gamepad-Steuerung** (optional, standardmäßig aus) | LB halten: rechter Stick für Lautstärke und Zurück/Weiter, X für Play/Pause, X halten wechselt Musik-App ↔ Radio. Für Radio und Musik-App ([Details, englisch](docs/GAMEPAD.md)) |
 | **Passt in jede Kabine** | Das Bild passt sich an das Display jedes Fahrzeugs an, nichts pro Truck einstellen |
 | **Eine Datei** | Nichts weiter zu installieren. Funktioniert mit TruckersMP |
 
@@ -102,8 +102,10 @@ Dokumente\Euro Truck Simulator 2\EtsNowPlaying\EtsNowPlaying.ini
 | `[gamepad] enabled` | `0` | Mediensteuerung mit dem Gamepad, standardmäßig aus. `1` = an. Tasten, Schwellen und Zeiten: [docs/GAMEPAD.md](docs/GAMEPAD.md#settings) |
 
 > [!IMPORTANT]
-> Damit das Gamepad das Spielradio steuern kann, entferne zuerst die Gamepad-Belegungen der Radio-Steuerung aus deiner
-> `controls.sii` (`tools/patch_controls.py` schreibt eine angepasste Kopie), sonst reagiert das Radio doppelt.
+> Die Gamepad-Steuerung ist aus, bis du `[gamepad] enabled=1` setzt. Wenn deine Spielsteuerung das Gamepad mit dem
+> Radio belegt, entferne diese Belegungen zuerst (in den Optionen des Spiels oder mit `tools/patch_controls.py`), sonst
+> reagiert das Radio doppelt. Siehe [Avoid double radio reactions](docs/GAMEPAD.md#avoid-double-radio-reactions)
+> (englisch).
 
 ## Cover, Logos und eigene Bilder
 

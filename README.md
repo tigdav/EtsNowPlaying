@@ -42,7 +42,7 @@
 | **Spotify and other players** | Cover, title, artist, album, progress bar and play/pause. The player can stay in the background |
 | **Switches by itself** | Radio on shows the radio, radio off shows your music player |
 | **Click to control** | Previous, play/pause, next and seeking, with the mouse, right on the screen |
-| **Gamepad control** | Hold LB: right stick for volume and previous/next, X for play/pause, hold X to switch music app ↔ radio. For the radio and your music app ([details](docs/GAMEPAD.md)) |
+| **Gamepad control** (optional, off by default) | Hold LB: right stick for volume and previous/next, X for play/pause, hold X to switch music app ↔ radio. For the radio and your music app ([details](docs/GAMEPAD.md)) |
 | **Fits every cabin** | The picture adapts to each vehicle's display, no setup per truck |
 | **One file** | Nothing else to install. Works with TruckersMP |
 
@@ -75,7 +75,7 @@
 | **Radio** | Switch on the radio in the game |
 | **Previous, play/pause, next** | Click ⏮ ⏯ ⏭ on the truck screen |
 | **Rewind or fast-forward** (Spotify) | Click or drag on the progress bar |
-| **Volume, previous/next, play/pause with the gamepad** | Hold **LB**: right stick up/down, left/right, **X**. See [Gamepad media control](docs/GAMEPAD.md) |
+| **Volume, previous/next, play/pause with the gamepad** | Turn it on with `[gamepad] enabled=1`, then hold **LB**: right stick up/down, left/right, **X**. See [Gamepad media control](docs/GAMEPAD.md) |
 
 To click, the mouse pointer has to be visible in the cabin (don't hold the right mouse button).
 
@@ -103,9 +103,9 @@ Documents\Euro Truck Simulator 2\EtsNowPlaying\EtsNowPlaying.ini
 | `[gamepad] enabled` | `0` | Gamepad media control, off by default. `1` = on. Buttons, thresholds and timings: see [docs/GAMEPAD.md](docs/GAMEPAD.md#settings) |
 
 > [!IMPORTANT]
-> For the gamepad to control the game's radio, remove the gamepad bindings from the radio controls in your
-> `controls.sii` first (`tools/patch_controls.py` writes a fixed copy), otherwise the radio reacts twice. See
-> [Prepare controls.sii](docs/GAMEPAD.md#prepare-controlssii-once).
+> Gamepad control is off until you set `[gamepad] enabled=1`. If your game controls bind the gamepad to the radio,
+> remove those bindings first (in the game's options, or with `tools/patch_controls.py`), otherwise the radio reacts
+> twice. See [Avoid double radio reactions](docs/GAMEPAD.md#avoid-double-radio-reactions).
 
 ## Covers, logos and your own pictures
 
