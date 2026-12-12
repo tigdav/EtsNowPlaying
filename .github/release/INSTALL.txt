@@ -1,0 +1,51 @@
+EtsNowPlaying - gamepad fork build
+==================================
+
+EtsNowPlaying shows what is playing (in-game radio, Spotify and other players) on the truck's GPS screen in
+Euro Truck Simulator 2 / American Truck Simulator. This build is from a fork that adds optional gamepad media
+control. The plugin itself is by jxhnch: https://github.com/jxhnch/EtsNowPlaying
+
+Check the download
+------------------
+SHA256SUMS.txt lists the SHA-256 hash of every file. In PowerShell:
+
+    Get-FileHash EtsNowPlaying.dll -Algorithm SHA256
+
+The hash must match the line for EtsNowPlaying.dll (case does not matter).
+
+Install
+-------
+1. Close the game.
+2. Copy EtsNowPlaying.dll into the game's plugin folder (create "plugins" if it is missing):
+       ...\steamapps\common\Euro Truck Simulator 2\bin\win_x64\plugins\
+   For ATS: the same folder inside "American Truck Simulator".
+3. Start the game (if it asks about plugins using the SDK, confirm), load your profile and sit in the cabin.
+
+The gamepad control is OFF by default. To use it:
+4. Close the game. Open
+       Documents\Euro Truck Simulator 2\EtsNowPlaying\EtsNowPlaying.ini
+   and set "enabled=1" in the [gamepad] section.
+5. If your game controls bind the gamepad to the radio, remove those bindings first (Options -> Controls in the
+   game, or patch_controls.py). Otherwise the radio reacts twice. See GAMEPAD.md, "Avoid double radio reactions".
+6. Start the game. Hold LB: right stick = volume and previous/next, X = play/pause, hold X = music app <-> radio.
+
+All settings: GAMEPAD.md and EtsNowPlaying.example.ini.
+
+Uninstall
+---------
+- Gamepad control only: set "enabled=0" in [gamepad] and restart the game.
+- Whole plugin: close the game, delete EtsNowPlaying.dll from bin\win_x64\plugins\. Optionally delete
+  Documents\Euro Truck Simulator 2\EtsNowPlaying\ (settings, log, cached pictures).
+- Radio bindings: restore the controls.sii.bak-... copy made by patch_controls.py --in-place, or bind the radio
+  again in the game's options.
+
+Files
+-----
+EtsNowPlaying.dll           the plugin (Release x64)
+EtsNowPlaying.example.ini   every setting with its default
+GAMEPAD.md                  gamepad guide: controls, setup, settings, troubleshooting, compatibility
+patch_controls.py           optional: removes gamepad radio bindings from controls.sii (Python 3)
+LICENSE                     MIT license
+THIRD_PARTY_NOTICES.md      licenses of included third-party code
+BUILD-INFO.txt              commit and CI run this build comes from
+SHA256SUMS.txt              hashes of the files above

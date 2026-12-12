@@ -1,0 +1,67 @@
+# Publishes a fork release from the DLL that was already built and tested; nothing is built here.
+#
+# Only tags like v1.1.5-gamepad.1 trigger it, and only in the fork itself: upstream tags (v1.1.5, ...) never match,
+# and they point to commits without this workflow anyway. The tag must be annotated and carry the release notes plus
+# one line "DLL SHA256: <hash>" of the binary that was tested in the game. The workflow takes the artifact of the
+# successful build run for the tagged commit, checks the hash and creates a *draft* release; publishing the draft is a
+# manual step.
+name: release
+
+on:
+  push:
+    tags: ["v*-gamepad.*"]
+
+permissions: {}
+
+jobs:
+  release:
+    if: github.repository == 'tigdav/EtsNowPlaying'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the draft release
+      actions: read # find the build run and download its artifact
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+      SHA: ${{ github.sha }}
+    steps:
+      - name: Find the tested build of the tagged commit
+        run: |
+          run_id=$(gh api "repos/$REPO/actions/workflows/build.yml/runs?head_sha=$SHA&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          if [ -z "$run_id" ]; then echo "::error::no successful build run for $SHA"; exit 1; fi
+          echo "build run: $run_id"
+          echo "RUN_ID=$run_id" >> "$GITHUB_ENV"
+
+      - name: Read the expected DLL hash from the tag
+        run: |
+          obj=$(gh api "repos/$REPO/git/ref/tags/$TAG" --jq '.object.type + " " + .object.sha')
+          set -- $obj
+          if [ "$1" != "tag" ]; then echo "::error::$TAG is not an annotated tag"; exit 1; fi
+          expected=$(gh api "repos/$REPO/git/tags/$2" --jq .message | sed -n 's/^DLL SHA256: *\([0-9a-fA-F]\{64\}\) *$/\1/p' | head -1 | tr 'A-F' 'a-f')
+          if [ -z "$expected" ]; then echo "::error::the tag message has no 'DLL SHA256: <hash>' line"; exit 1; fi
+          echo "EXPECTED=$expected" >> "$GITHUB_ENV"
+
+      - name: Download the build artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: EtsNowPlaying-${{ github.sha }}
+          path: out
+          run-id: ${{ env.RUN_ID }}
+          github-token: ${{ github.token }}
+
+      - name: Verify the binary
+        working-directory: out
+        run: |
+          sha256sum -c SHA256SUMS.txt
+          actual=$(sha256sum EtsNowPlaying.dll | cut -d' ' -f1)
+          if [ "$actual" != "$EXPECTED" ]; then
+            echo "::error::EtsNowPlaying.dll is $actual, the tag expects $EXPECTED (not the tested binary)"; exit 1
+          fi
+          echo "EtsNowPlaying.dll matches the tested binary: $actual"
+
+      - name: Create the draft release
+        run: |
+          gh release create "$TAG" out/* --repo "$REPO" --verify-tag --draft --notes-from-tag \
+            --title "EtsNowPlaying $TAG (gamepad fork build)"
