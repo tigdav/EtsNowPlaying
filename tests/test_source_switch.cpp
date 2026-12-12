@@ -236,3 +236,86 @@ TEST(switch_reset) {
     CHECK_EQ(sw.Override(), MediaTarget::None);
     CHECK(sw.Update(PlayerPaused(), 99999).commands.empty());
 }
+
+namespace {
+SourceSwitcher Launcher() {
+    SwitchOptions o;
+    o.launchPlayer = true;
+    return SourceSwitcher(o);
+}
+}  // namespace
+
+TEST(launch_closed_player_then_switch) {
+    SourceSwitcher sw = Launcher();
+    uint64_t t = 1000;
+    SwitchStep st = sw.Request(RadioOn(false), true, t);
+    CHECK_EQ(st.notice, SwitchNotice::LaunchingPlayer);
+    CHECK_EQ(st.commands.size(), static_cast<size_t>(1));
+    CHECK(st.commands[0] == C::LaunchPlayer);  // the radio stays on meanwhile
+    CHECK(sw.Launching());
+    CHECK_EQ(sw.Override(), MediaTarget::None);  // the gamepad keeps controlling the radio
+    CHECK(!sw.InFlight());                       // short X still works (on the radio)
+    CHECK_EQ(sw.Request(RadioOn(false), true, t + 500).notice, SwitchNotice::Busy);  // no second launch
+
+    // Starting: no session for a few seconds, nothing is sent.
+    for (int i = 0; i < 40; ++i) CHECK(sw.Update(RadioOn(false), t += 100).commands.empty());
+    // The session shows up (Spotify back on its last track, paused): radio off, then play.
+    st = sw.Update(RadioOn(true), t += 100);
+    CHECK_EQ(st.notice, SwitchNotice::ToPlayer);
+    CHECK_EQ(st.commands.size(), static_cast<size_t>(1));
+    CHECK(st.commands[0] == C::ToggleRadio);
+    CHECK(!sw.Launching());
+    CHECK_EQ(sw.Override(), MediaTarget::Player);
+    st = sw.Update(PlayerPaused(), t += 100);
+    CHECK_EQ(st.commands.size(), static_cast<size_t>(1));
+    CHECK(st.commands[0] == C::PlayPlayer);
+    sw.Update(PlayerPlaying(), t += 100);
+    CHECK_EQ(sw.Override(), MediaTarget::None);  // done
+}
+
+TEST(launch_times_out_keeps_radio) {
+    SourceSwitcher sw = Launcher();
+    uint64_t t = 1000;
+    sw.Request(RadioOn(false), true, t);
+    SwitchStep st;
+    for (int i = 0; i < 400 && st.notice == SwitchNotice::None; ++i) st = sw.Update(RadioOn(false), t += 100);
+    CHECK_EQ(st.notice, SwitchNotice::PlayerUnavailable);
+    CHECK(t - 1000 >= SwitchOptions{}.launchTimeoutMs);
+    CHECK(st.commands.empty());  // the radio is never touched
+    CHECK(!sw.Launching());
+}
+
+TEST(launch_failed_keeps_radio) {
+    SourceSwitcher sw = Launcher();
+    sw.Request(RadioOn(false), true, 1000);
+    SwitchStep st = sw.LaunchFailed();
+    CHECK_EQ(st.notice, SwitchNotice::PlayerUnavailable);
+    CHECK(st.commands.empty());
+    CHECK_EQ(sw.Override(), MediaTarget::None);
+    CHECK(sw.LaunchFailed().notice == SwitchNotice::None);  // only once
+}
+
+TEST(launch_radio_switched_off_meanwhile) {
+    SourceSwitcher sw = Launcher();
+    uint64_t t = 1000;
+    sw.Request(RadioOn(false), true, t);
+    SourceState s = PlayerPaused();  // radio switched off by hand, Spotify now up
+    SwitchStep st = sw.Update(s, t += 3000);
+    CHECK(!Has(st, C::ToggleRadio));  // must not switch the radio back on
+    st = sw.Update(s, t += 100);
+    CHECK(Has(st, C::PlayPlayer));
+}
+
+TEST(launch_off_reports_unavailable) {
+    SourceSwitcher sw;  // launch_player=0
+    SwitchStep st = sw.Request(RadioOn(false), true, 1000);
+    CHECK_EQ(st.notice, SwitchNotice::PlayerUnavailable);
+    CHECK(st.commands.empty());
+}
+
+TEST(launch_needs_radio_control) {
+    SourceSwitcher sw = Launcher();
+    SwitchStep st = sw.Request(RadioOn(false), false, 1000);  // could not switch the radio off later
+    CHECK_EQ(st.notice, SwitchNotice::RadioUnavailable);
+    CHECK(st.commands.empty());
+}

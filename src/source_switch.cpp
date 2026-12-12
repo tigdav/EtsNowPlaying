@@ -7,6 +7,7 @@ const char* SwitchCommandName(SwitchCommand c) {
         case SwitchCommand::PausePlayer: return "pause_player";
         case SwitchCommand::PlayPlayer: return "play_player";
         case SwitchCommand::ToggleRadio: return "toggle_radio";
+        case SwitchCommand::LaunchPlayer: return "launch_player";
     }
     return "?";
 }
@@ -15,6 +16,7 @@ const char* SwitchNoticeName(SwitchNotice n) {
     switch (n) {
         case SwitchNotice::ToRadio: return "to_radio";
         case SwitchNotice::ToPlayer: return "to_player";
+        case SwitchNotice::LaunchingPlayer: return "launching_player";
         case SwitchNotice::RadioUnavailable: return "radio_unavailable";
         case SwitchNotice::PlayerUnavailable: return "player_unavailable";
         case SwitchNotice::Busy: return "busy";
@@ -28,6 +30,14 @@ void SourceSwitcher::Reset() {
     deadlineMs_ = 0;
     playerWasPlaying_ = false;
     playSent_ = false;
+    launching_ = false;
+}
+
+SwitchStep SourceSwitcher::LaunchFailed() {
+    SwitchStep step;
+    if (!launching_) return step;
+    step.notice = SwitchNotice::PlayerUnavailable;  // the radio keeps playing
+    return Finish(step);
 }
 
 SwitchStep SourceSwitcher::Finish(SwitchStep step) {
@@ -48,12 +58,23 @@ SwitchStep SourceSwitcher::Request(const SourceState& s, bool radioAvailable, ui
     else if (s.playerShown) current = MediaTarget::Player;
 
     if (current == MediaTarget::Radio) {
-        if (!s.playerSession) {
-            step.notice = SwitchNotice::PlayerUnavailable;  // player closed: the radio keeps playing
-            return step;
-        }
         if (!radioAvailable) {
             step.notice = SwitchNotice::RadioUnavailable;  // could not switch the radio off: do not start a second source
+            return step;
+        }
+        if (!s.playerSession) {
+            if (!opt_.launchPlayer) {
+                step.notice = SwitchNotice::PlayerUnavailable;  // player closed: the radio keeps playing
+                return step;
+            }
+            // Start the player; the radio stays on until its session is there.
+            step.commands = {SwitchCommand::LaunchPlayer};
+            step.notice = SwitchNotice::LaunchingPlayer;
+            target_ = MediaTarget::Player;
+            launching_ = true;
+            playSent_ = false;
+            deadlineMs_ = nowMs + opt_.launchTimeoutMs;
+            phase_ = Phase::Waiting;
             return step;
         }
         step.commands = {SwitchCommand::ToggleRadio};  // the player starts once the radio is off (Update)
@@ -103,6 +124,19 @@ SwitchStep SourceSwitcher::Update(const SourceState& s, uint64_t nowMs) {
     }
 
     // target_ == Player
+    if (launching_) {
+        if (s.playerSession) {
+            // The player is up (it usually comes back paused on its last track): now the usual switch.
+            launching_ = false;
+            if (s.radioActive || s.radioHolding) step.commands.push_back(SwitchCommand::ToggleRadio);
+            step.notice = SwitchNotice::ToPlayer;
+            deadlineMs_ = nowMs + opt_.playerTimeoutMs;
+        } else if (nowMs >= deadlineMs_) {
+            step.notice = SwitchNotice::PlayerUnavailable;  // did not start in time: the radio keeps playing
+            return Finish(step);
+        }
+        return step;
+    }
     if (!playSent_) {
         if (!s.radioActive) {
             // The radio is off: now the player may start, so that both never play at the same time.
