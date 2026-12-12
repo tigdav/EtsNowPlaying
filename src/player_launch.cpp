@@ -27,14 +27,17 @@ bool FileExists(const std::wstring& p) {
     return a != INVALID_FILE_ATTRIBUTES && !(a & FILE_ATTRIBUTE_DIRECTORY);
 }
 
+// Only fixed, known locations are started (never a path from the settings or the PATH search), with a fixed argument,
+// without a shell, without inherited handles and in the app's own folder (not the game's).
 bool StartMinimized(const std::wstring& exe) {
     std::wstring cmd = L"\"" + exe + L"\" --minimized";
+    const std::wstring folder = exe.substr(0, exe.find_last_of(L'\\'));
     STARTUPINFOW si{};
     si.cb = sizeof(si);
     si.dwFlags = STARTF_USESHOWWINDOW;
     si.wShowWindow = SW_SHOWMINNOACTIVE;
     PROCESS_INFORMATION pi{};
-    if (!CreateProcessW(exe.c_str(), cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, nullptr, &si, &pi)) {
+    if (!CreateProcessW(exe.c_str(), cmd.data(), nullptr, nullptr, FALSE, 0, nullptr, folder.c_str(), &si, &pi)) {
         Logf("PLAYER launch %ls failed (%lu)", exe.c_str(), GetLastError());
         return false;
     }
