@@ -42,6 +42,9 @@ struct Settings {
 };
 
 void LoadSettings(const std::wstring& dir);
+// [gamepad] enabled and radio_control, read straight from the INI in `dir` (the input init can run before
+// LoadSettings). False when the file or the keys are missing.
+bool GamepadRadioWanted(const std::wstring& dir);
 const Settings& GetSettings();
 
 }  // namespace ep

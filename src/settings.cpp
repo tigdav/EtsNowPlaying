@@ -26,6 +26,12 @@ void DropIfDefault(const std::wstring& ini, const wchar_t* section, const wchar_
 
 const Settings& GetSettings() { return g_settings; }
 
+bool GamepadRadioWanted(const std::wstring& dir) {
+    const std::wstring ini = dir + L"\\EtsNowPlaying.ini";
+    return GetPrivateProfileIntW(L"gamepad", L"enabled", 0, ini.c_str()) != 0 &&
+           GetPrivateProfileIntW(L"gamepad", L"radio_control", 1, ini.c_str()) != 0;
+}
+
 void LoadSettings(const std::wstring& dir) {
     std::wstring ini = dir + L"\\EtsNowPlaying.ini";
     if (GetFileAttributesW(ini.c_str()) == INVALID_FILE_ATTRIBUTES) {

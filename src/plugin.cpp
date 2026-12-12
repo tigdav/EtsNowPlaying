@@ -45,6 +45,14 @@ std::wstring KnownFolder(REFKNOWNFOLDERID id) {
     return out;
 }
 
+// Documents\<game>: the game's own folder; the plugin keeps its settings, log and assets in <that>\EtsNowPlaying.
+// Shared by the telemetry and the input init.
+std::wstring GameDocsDir(const char* gameIdRaw) {
+    const std::string gameId = gameIdRaw ? gameIdRaw : "";
+    const wchar_t* docsName = gameId == "ats" ? L"American Truck Simulator" : L"Euro Truck Simulator 2";
+    return KnownFolder(FOLDERID_Documents) + L"\\" + docsName;
+}
+
 // ---- game updates ----------------------------------------------------------------------------------------------------
 // A game update can move the places the plugin hooks into. Two safety nets keep the player from being left with a dead
 // GPS screen:
@@ -201,8 +209,7 @@ extern "C" SCSAPI_RESULT scs_telemetry_init(const scs_u32_t version,
                        reinterpret_cast<LPCWSTR>(&scs_telemetry_init), &self);
 
     std::string gameId = p->common.game_id ? p->common.game_id : "";
-    const wchar_t* docsName = gameId == "ats" ? L"American Truck Simulator" : L"Euro Truck Simulator 2";
-    std::wstring docs = KnownFolder(FOLDERID_Documents) + L"\\" + docsName;
+    std::wstring docs = GameDocsDir(p->common.game_id);
     std::wstring dir = docs + L"\\EtsNowPlaying";
     g_dir = dir;
     g_gameName = p->common.game_name ? p->common.game_name : "";
@@ -285,6 +292,15 @@ extern "C" SCSAPI_VOID scs_telemetry_shutdown(void) {
 // calls this independently of the telemetry init, possibly before it.
 extern "C" SCSAPI_RESULT scs_input_init(const scs_u32_t version, const scs_input_init_params_t* const params) {
     try {
+        if (version == SCS_INPUT_VERSION_1_00 && params) {
+            // Registering a device is optional for the SDK: with the gamepad control (or its radio part) off, the game
+            // gets no extra device at all, exactly as without this feature.
+            const auto* p = static_cast<const scs_input_init_params_v100_t*>(params);
+            if (!ep::GamepadRadioWanted(GameDocsDir(p->common.game_id) + L"\\EtsNowPlaying")) {
+                if (p->common.log) p->common.log(SCS_LOG_TYPE_message, "[EtsNowPlaying] gamepad radio control off: no input device");
+                return SCS_RESULT_ok;
+            }
+        }
         return ep::RadioInputInit(version, params);
     } catch (...) {
         return SCS_RESULT_generic_error;
