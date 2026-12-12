@@ -5,6 +5,13 @@
   Für Euro Truck Simulator 2 und American Truck Simulator: Spielradio und Spotify, direkt in der Kabine.
 </p>
 
+> [!NOTE]
+> **Dies ist ein Fork** von [jxhnch/EtsNowPlaying](https://github.com/jxhnch/EtsNowPlaying), dem Original-Plugin von
+> jxhnch. Der Fork ergänzt eine optionale [Gamepad-Mediensteuerung](docs/GAMEPAD.md) (standardmäßig aus, Anleitung auf
+> Englisch) und bietet sie dem Original-Projekt als Pull Requests an. Fork-Versionen:
+> [Releases dieses Forks](https://github.com/tigdav/EtsNowPlaying/releases). Die Download-Links unten führen zum
+> Original ohne Gamepad-Funktion. Probleme mit der Gamepad-Funktion bitte in diesem Fork melden.
+
 <p align="center">
   <a href="https://github.com/jxhnch/EtsNowPlaying/releases/latest"><img src="https://img.shields.io/github/v/release/jxhnch/EtsNowPlaying?style=flat-square&label=release&color=c9484f" alt="Neueste Version"></a>
   <a href="https://github.com/jxhnch/EtsNowPlaying/releases"><img src="https://img.shields.io/github/downloads/jxhnch/EtsNowPlaying/total?style=flat-square&label=downloads&color=c9484f" alt="Downloads insgesamt"></a>
