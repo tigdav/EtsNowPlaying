@@ -71,5 +71,71 @@ class PatchTests(unittest.TestCase):
         self.assertEqual(len(warnings), 2)
 
 
+    def test_all_joystick_devices(self):
+        two = SAMPLE.replace(b"derived(joy.rstick_right?0, joy.rx)", b"joy2.b7?0")
+        new, _, _ = pc.process(two)
+        self.assertNotIn(b"joy2.b7", new)
+        self.assertIn(b'"mix radionext `keyboard.pgdn?0 | semantical.radionext?0`"', new)
+
+    def test_devices_filter_keeps_other_controllers(self):
+        two = SAMPLE.replace(b"derived(joy.rstick_right?0, joy.rx)", b"joy2.b7?0")
+        new, _, _ = pc.process(two, devices={"joy"})
+        self.assertIn(b"joy2.b7?0", new)          # e.g. a wheel button stays
+        self.assertNotIn(b"joy.rstick_left", new)  # the gamepad loses its radio bindings
+        new, _, _ = pc.process(two, devices={"joy2"})
+        self.assertNotIn(b"joy2.b7", new)
+        self.assertIn(b"joy.rstick_left", new)
+
+    def test_joystick_word_boundary(self):
+        self.assertEqual(pc.term_devices("keyboard.joy?0"), set())
+        self.assertEqual(pc.term_devices("modifier(a?0, joy3.b1?0)"), {"joy3"})
+
+
+class CommandLineTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.dir = tempfile.mkdtemp()
+        self.path = os.path.join(self.dir, "controls.sii")
+        with open(self.path, "wb") as f:
+            f.write(SAMPLE)
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.dir)
+
+    def run_cli(self, *args):
+        import contextlib
+        import io
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return pc.main(list(args))
+
+    def test_in_place_backs_up_first(self):
+        self.assertEqual(self.run_cli("--in-place", self.path), 0)
+        backups = [n for n in os.listdir(self.dir) if n.startswith("controls.sii.bak-")]
+        self.assertEqual(len(backups), 1)
+        with open(os.path.join(self.dir, backups[0]), "rb") as f:
+            self.assertEqual(f.read(), SAMPLE)  # the backup is the untouched original
+        with open(self.path, "rb") as f:
+            self.assertEqual(f.read(), pc.process(SAMPLE)[0])
+
+    def test_in_place_twice_keeps_one_backup(self):
+        self.run_cli("--in-place", self.path)
+        self.assertEqual(self.run_cli("--in-place", self.path), 0)  # nothing to change: no new backup
+        self.assertEqual(len([n for n in os.listdir(self.dir) if ".bak-" in n]), 1)
+
+    def test_output_never_overwrites_input_or_existing(self):
+        self.assertEqual(self.run_cli(self.path, self.path), 2)
+        out = os.path.join(self.dir, "out.sii")
+        self.assertEqual(self.run_cli(self.path, out), 0)
+        self.assertEqual(self.run_cli(self.path, out), 2)
+        self.assertEqual(self.run_cli("--force", self.path, out), 0)
+
+    def test_bad_arguments(self):
+        self.assertEqual(self.run_cli("--devices", "keyboard", "--check", self.path), 2)
+        self.assertEqual(self.run_cli("--in-place", self.path, os.path.join(self.dir, "x.sii")), 2)
+        with open(self.path, "rb") as f:
+            self.assertEqual(f.read(), SAMPLE)
+
+
 if __name__ == "__main__":
     unittest.main()
