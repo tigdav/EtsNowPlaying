@@ -42,6 +42,7 @@
 | **Spotify und andere Player** | Cover, Titel, Interpret, Album, Fortschrittsbalken und Play/Pause. Der Player kann im Hintergrund bleiben |
 | **Schaltet selbst um** | Radio an zeigt das Radio, Radio aus zeigt deinen Musik-Player |
 | **Klicken zum Steuern** | Zurück, Play/Pause, Weiter und Spulen mit der Maus, direkt auf dem Display |
+| **Gamepad-Steuerung** | LB halten: rechter Stick für Lautstärke und Zurück/Weiter, X für Play/Pause. Für Radio und Musik-App ([Details, englisch](docs/GAMEPAD.md)) |
 | **Passt in jede Kabine** | Das Bild passt sich an das Display jedes Fahrzeugs an, nichts pro Truck einstellen |
 | **Eine Datei** | Nichts weiter zu installieren. Funktioniert mit TruckersMP |
 
@@ -98,6 +99,11 @@ Dokumente\Euro Truck Simulator 2\EtsNowPlaying\EtsNowPlaying.ini
 | `[radio] cover_mode` | `cover` | `cover` = Song-Cover, oder das Senderlogo, wenn keins gefunden wird. `logo` = immer das Senderlogo |
 | `[radio] extra_sources` | `1` | Die optionale Datei `EtsNowPlaying.sources.ini` benutzen. `0` = nie |
 | `[touch] enabled` | `1` | Maus-Tasten auf dem Display. `0` = aus |
+| `[gamepad] enabled` | `1` | Mediensteuerung mit dem Gamepad. `0` = aus. Tasten, Schwellen und Zeiten: [docs/GAMEPAD.md](docs/GAMEPAD.md#settings) |
+
+> [!IMPORTANT]
+> Damit das Gamepad das Spielradio steuern kann, entferne zuerst die Gamepad-Belegungen der Radio-Steuerung aus deiner
+> `controls.sii` (`tools/patch_controls.py` schreibt eine angepasste Kopie), sonst reagiert das Radio doppelt.
 
 ## Cover, Logos und eigene Bilder
 

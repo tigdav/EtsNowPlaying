@@ -42,6 +42,7 @@
 | **Spotify and other players** | Cover, title, artist, album, progress bar and play/pause. The player can stay in the background |
 | **Switches by itself** | Radio on shows the radio, radio off shows your music player |
 | **Click to control** | Previous, play/pause, next and seeking, with the mouse, right on the screen |
+| **Gamepad control** | Hold LB: right stick for volume and previous/next, X for play/pause. For the radio and your music app ([details](docs/GAMEPAD.md)) |
 | **Fits every cabin** | The picture adapts to each vehicle's display, no setup per truck |
 | **One file** | Nothing else to install. Works with TruckersMP |
 
@@ -74,6 +75,7 @@
 | **Radio** | Switch on the radio in the game |
 | **Previous, play/pause, next** | Click ⏮ ⏯ ⏭ on the truck screen |
 | **Rewind or fast-forward** (Spotify) | Click or drag on the progress bar |
+| **Volume, previous/next, play/pause with the gamepad** | Hold **LB**: right stick up/down, left/right, **X**. See [Gamepad media control](docs/GAMEPAD.md) |
 
 To click, the mouse pointer has to be visible in the cabin (don't hold the right mouse button).
 
@@ -98,6 +100,12 @@ Documents\Euro Truck Simulator 2\EtsNowPlaying\EtsNowPlaying.ini
 | `[radio] cover_mode` | `cover` | `cover` = song covers, or the station logo when none is found. `logo` = always the station logo |
 | `[radio] extra_sources` | `1` | Use the optional file `EtsNowPlaying.sources.ini`. `0` = never |
 | `[touch] enabled` | `1` | Mouse buttons on the screen. `0` = off |
+| `[gamepad] enabled` | `1` | Gamepad media control. `0` = off. Buttons, thresholds and timings: see [docs/GAMEPAD.md](docs/GAMEPAD.md#settings) |
+
+> [!IMPORTANT]
+> For the gamepad to control the game's radio, remove the gamepad bindings from the radio controls in your
+> `controls.sii` first (`tools/patch_controls.py` writes a fixed copy), otherwise the radio reacts twice. See
+> [Prepare controls.sii](docs/GAMEPAD.md#prepare-controlssii-once).
 
 ## Covers, logos and your own pictures
 
@@ -162,6 +170,11 @@ Documents\Euro Truck Simulator 2\EtsNowPlaying\diag.log
 ## Build it yourself
 
 You need the Visual Studio 2022 Build Tools (C++). Run `build.bat`. The plugin is then in `build\EtsNowPlaying.dll`.
+
+Without a Visual Studio installation: `build-portable.bat` uses a portable MSVC + Windows SDK (made with
+[portable-msvc.py](https://gist.github.com/mmozeiko/7f3162ec2988e81e56d5c4e22cde9977)) and the portable CMake and Ninja
+zips, from `..\toolchain` or the folder in `ETSNP_TOOLCHAIN`. It also builds and runs the unit tests (`ctest`).
+`python tools\test_patch_controls.py` tests the `controls.sii` tool. Changes: [CHANGELOG.md](CHANGELOG.md).
 
 Included are [MinHook](https://github.com/TsudaKageyu/minhook) and the SCS SDK headers, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
