@@ -46,13 +46,27 @@ happen, the plugin keeps the previous source and the panel says **Not available*
 
 | Situation | What happens |
 |---|---|
-| Music app closed (no media session) | radio keeps playing, "Not available SPOTIFY" |
+| Music app closed (no media session) | `launch_player=1`: Spotify is started (see below); otherwise the radio keeps playing, "Not available SPOTIFY" |
 | `radio_control=0`, or the game did not take the input device | nothing is switched, "Not available RADIO" |
 | Radio does not start within 8 s | the app is resumed if it was playing before |
 | Radio does not go off within 5 s | the app is not started, the radio keeps playing |
 | App does not start within 5 s | the radio is switched back on |
 
 `source_switch=0` turns the hold off: X then works on press again, exactly as in 1.2.0.
+
+### Starting a closed Spotify (`launch_player`)
+
+With `launch_player=1` (default), switching from the radio to Spotify while Spotify is not running starts it in the
+background (`--minimized`; desktop version from `%APPDATA%\Spotify`, or the Microsoft Store version). The panel says
+**Starting SPOTIFY**. The radio keeps playing, and the combos keep controlling it, until Spotify's media session shows
+up (usually 3–10 s; Spotify comes back paused on the last track). Then the radio goes off and Spotify plays.
+
+- Spotify does not show up within 20 s, or cannot be started: the radio keeps playing, **Not available**.
+- Should a Spotify window come to the front anyway (first start, sign-in screen), the plugin minimizes it and gives the
+  game window the focus back, for 15 s after the launch. In exclusive fullscreen this may flicker once.
+- If Spotify starts without a track to resume (new install, signed out), Play does nothing: the radio comes back on.
+- Only Spotify can be started; with another `app_filter` the switch says **Not available** as before.
+- `launch_player=0`: a closed Spotify is never started.
 
 > [!IMPORTANT]
 > If the radio *also* reacts while Spotify is controlled, your `controls.sii` still binds the gamepad to the radio:
@@ -135,6 +149,7 @@ Section `[gamepad]` in `EtsNowPlaying.ini` (read at game start):
 | `idle_play_radio` | `1` | Nothing to control at all: play/pause switches the radio on |
 | `source_switch` | `1` | Holding `play_pause` switches music app ↔ radio; `0` = off (play/pause on press, as before) |
 | `source_switch_hold_ms` | `700` | How long `play_pause` has to be held for the switch (200..5000) |
+| `launch_player` | `1` | Switching to a closed Spotify starts it minimized and resumes the last track; `0` = off |
 | `osd` | `1` | Volume / source panel on the cabin screen |
 | `osd_ms` | `2000` | How long it stays |
 
@@ -172,7 +187,9 @@ these in the game, with `Documents\Euro Truck Simulator 2\EtsNowPlaying\diag.log
    **Source → RADIO**, LB + right now changes the station. No play/pause when X is let go.
 10. Radio playing: hold LB + X again. The radio stops, Spotify resumes, **Source → SPOTIFY**. Never both audible.
 11. Short LB + X still pauses/resumes, on release. Holding X for 5 s switches only once.
-12. Close Spotify, radio on, hold LB + X: **Not available**, the radio keeps playing (`player_unavailable` in the log).
+12. Close Spotify, radio on, hold LB + X: **Starting SPOTIFY**; within about 10 s the radio stops and Spotify plays
+    its last track, the game stays in front (`PLAYER launched` in the log). With `launch_player=0`: **Not available**,
+    the radio keeps playing.
 
 ## Limitations
 

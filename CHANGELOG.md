@@ -8,6 +8,9 @@
   radio, or stops the radio and resumes the app. Once per hold; waits for the new state to confirm, never sends a
   command twice, and keeps the previous source when the switch fails (app closed, radio does not start).
 - "Source → RADIO / SPOTIFY" panel on the cabin screen after a switch.
+- `[gamepad] launch_player` (default on): switching to Spotify while it is closed starts it minimized (desktop or
+  Microsoft Store version), waits for its media session with the radio still playing, then switches. A Spotify window
+  that takes the focus meanwhile is minimized and the game gets the focus back.
 - `[gamepad] source_switch` and `source_switch_hold_ms`.
 - Explicit play / pause commands to the media session (used by the switch, safe while the reported state lags).
 
