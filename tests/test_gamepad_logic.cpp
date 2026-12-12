@@ -175,11 +175,92 @@ TEST(exact_diagonal_is_ignored) {
     CHECK(p.actions.empty());
 }
 
-TEST(play_pause_once_per_press) {
+TEST(play_pause_fires_on_release_of_short_press) {
     Pad p;
     p.Hold(50, LB);
-    p.Hold(1000, LB | X);  // held: once
+    p.Hold(200, LB | X);  // pressed, still held: nothing yet
+    CHECK_EQ(p.Count(PadAction::PlayPause), 0);
+    p.Poll(LB);           // let go: play/pause
     CHECK_EQ(p.Count(PadAction::PlayPause), 1);
+    p.Hold(50, LB);
+    p.Hold(50, LB | X);
+    p.Poll(LB);
+    CHECK_EQ(p.Count(PadAction::PlayPause), 2);
+    CHECK_EQ(p.Count(PadAction::SwitchSource), 0);
+}
+
+TEST(long_hold_switches_once_without_play_pause) {
+    Pad p;
+    p.Hold(50, LB);
+    const uint64_t start = p.now;
+    p.Hold(680, LB | X);  // just under 700 ms
+    CHECK_EQ(p.Count(PadAction::SwitchSource), 0);
+    while (p.now < start + 720) p.Poll(LB | X);
+    CHECK_EQ(p.Count(PadAction::SwitchSource), 1);  // at 700 ms, while still held
+    p.Hold(5000, LB | X);                           // however long it is held: once
+    CHECK_EQ(p.Count(PadAction::SwitchSource), 1);
+    p.Poll(LB);                                     // the release after a switch is not a play/pause
+    CHECK_EQ(p.Count(PadAction::PlayPause), 0);
+    CHECK_EQ(p.actions.size(), static_cast<size_t>(1));
+}
+
+TEST(repeated_switches_need_new_holds) {
+    Pad p;
+    p.Hold(50, LB);
+    for (int i = 0; i < 3; ++i) {
+        p.Hold(800, LB | X);
+        p.Hold(50, LB);
+    }
+    CHECK_EQ(p.Count(PadAction::SwitchSource), 3);
+    CHECK_EQ(p.Count(PadAction::PlayPause), 0);
+}
+
+TEST(releasing_modifier_cancels_the_press) {
+    Pad p;
+    p.Hold(50, LB);
+    p.Hold(300, LB | X);
+    p.Hold(100, X);       // LB let go first: cancelled
+    p.Hold(100, 0);
+    CHECK(p.actions.empty());
+    p.Hold(50, LB);
+    p.Hold(500, LB | X);
+    p.Hold(1000, X);      // cancelled before 700 ms: no switch either
+    CHECK(p.actions.empty());
+}
+
+TEST(focus_loss_or_disconnect_cancels_the_press) {
+    Pad p;
+    p.Hold(50, LB);
+    p.Hold(300, LB | X);
+    p.Hold(1000, LB | X, 0, 0, true, false);  // game window in the background meanwhile
+    p.Hold(100, LB, 0, 0, true, true);
+    CHECK(p.actions.empty());
+    p.Hold(300, LB | X);
+    p.Hold(1000, LB | X, 0, 0, false);        // unplugged
+    p.Hold(500, LB | X, 0, 0, true);          // back with X still held: no switch, no play/pause
+    p.Poll(LB);
+    CHECK(p.actions.empty());
+}
+
+TEST(switch_hold_time_is_configurable) {
+    PadConfig c;
+    c.switchHoldMs = 1500;
+    Pad p(c);
+    p.Hold(50, LB);
+    p.Hold(1000, LB | X);
+    CHECK_EQ(p.Count(PadAction::SwitchSource), 0);
+    p.Hold(600, LB | X);
+    CHECK_EQ(p.Count(PadAction::SwitchSource), 1);
+}
+
+TEST(switch_off_keeps_play_on_press) {
+    PadConfig c;
+    c.sourceSwitch = false;
+    Pad p(c);
+    p.Hold(50, LB);
+    p.Hold(3000, LB | X);  // at once on press, held: once, never a switch
+    CHECK_EQ(p.Count(PadAction::PlayPause), 1);
+    CHECK_EQ(p.Count(PadAction::SwitchSource), 0);
     p.Hold(50, LB);
     p.Hold(50, LB | X);
     CHECK_EQ(p.Count(PadAction::PlayPause), 2);
@@ -187,11 +268,23 @@ TEST(play_pause_once_per_press) {
 
 TEST(play_pressed_before_modifier_does_not_fire) {
     Pad p;
-    p.Hold(100, X);       // X first (the game's own X)...
-    p.Hold(300, LB | X);  // ...then LB: no play/pause
-    CHECK_EQ(p.Count(PadAction::PlayPause), 0);
+    p.Hold(100, X);        // X first (the game's own X)...
+    p.Hold(1000, LB | X);  // ...then LB: neither play/pause nor a switch
+    p.Poll(LB);
+    CHECK(p.actions.empty());
+    p.Hold(50, LB | X);    // a real press now
+    p.Poll(LB);
+    CHECK_EQ(p.Count(PadAction::PlayPause), 1);
+}
+
+TEST(stick_works_while_x_is_held) {
+    Pad p;
     p.Hold(50, LB);
-    p.Hold(50, LB | X);   // a real press now
+    p.Hold(100, LB | X);
+    p.Hold(100, LB | X, 1.0f, 0);  // a skip during the press does not disturb it
+    p.Hold(50, LB | X);
+    p.Poll(LB);
+    CHECK_EQ(p.Count(PadAction::Next), 1);
     CHECK_EQ(p.Count(PadAction::PlayPause), 1);
 }
 

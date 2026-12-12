@@ -11,13 +11,17 @@ namespace ep {
 //   modifier (LB) + right stick up/down    -> volume up/down, repeated while held
 //   modifier (LB) + right stick left/right -> previous/next, once per push
 //   modifier (LB) + play button (X)        -> play/pause, once per press
+//   modifier (LB) + play button held       -> switch the source (player <-> radio), once per hold
+//
+// With the source switch on, play/pause fires when X is let go before `switchHoldMs`; reaching `switchHoldMs` fires the
+// switch at once and the release does nothing. Letting go of the modifier first cancels the press.
 //
 // The stick uses a hysteresis: a direction is taken when the dominant axis passes `activate`, and it is only let go
 // when the whole stick is back under `release`. Only the dominant axis counts, so a diagonal push never fires two
 // commands. A combo has to be started fresh: a stick (or play button) that is already pushed when the modifier goes down
 // does nothing until it was let go once.
 
-enum class PadAction { None, VolumeUp, VolumeDown, Previous, Next, PlayPause };
+enum class PadAction { None, VolumeUp, VolumeDown, Previous, Next, PlayPause, SwitchSource };
 const char* PadActionName(PadAction a);
 
 // XInput button bits (same values as XINPUT_GAMEPAD_*), so this header does not need <xinput.h>.
@@ -39,6 +43,8 @@ struct PadConfig {
     float release = 0.25f;       // must be below `activate`
     uint32_t repeatDelayMs = 400;
     uint32_t repeatIntervalMs = 150;
+    bool sourceSwitch = true;    // long press of the play button switches the source
+    uint32_t switchHoldMs = 700;
 
     // Clamps the values into a usable range (release < activate, intervals not zero, ...).
     void Sanitize();
@@ -77,6 +83,9 @@ private:
     bool active_ = false;      // modifier held while allowed and connected
     bool stickArmed_ = false;  // the stick was centered at some point since the modifier went down
     bool playDown_ = false;    // the play button was down at the last poll (taken over when the modifier goes down)
+    bool playPressed_ = false; // a press of the play button started while the combo was active
+    bool playHeldOut_ = false; // ...and it already fired the source switch
+    uint64_t playSinceMs_ = 0;
     Dir dir_ = Dir::None;
     uint64_t nextRepeatMs_ = 0;
 };

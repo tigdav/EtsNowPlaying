@@ -13,6 +13,7 @@ const char* PadActionName(PadAction a) {
         case PadAction::Previous: return "previous";
         case PadAction::Next: return "next";
         case PadAction::PlayPause: return "play_pause";
+        case PadAction::SwitchSource: return "switch_source";
         default: return "none";
     }
 }
@@ -103,6 +104,7 @@ void PadConfig::Sanitize() {
     if (release >= activate) release = activate * 0.5f;
     repeatDelayMs = std::clamp<uint32_t>(repeatDelayMs, 50, 5000);
     repeatIntervalMs = std::clamp<uint32_t>(repeatIntervalMs, 30, 5000);
+    switchHoldMs = std::clamp<uint32_t>(switchHoldMs, 200, 5000);
 }
 
 float NormalizeThumb(int16_t raw) {
@@ -122,6 +124,9 @@ void PadLogic::Reset() {
     active_ = false;
     stickArmed_ = false;
     playDown_ = false;
+    playPressed_ = false;  // a press in progress is cancelled: neither play/pause nor a switch follows
+    playHeldOut_ = false;
+    playSinceMs_ = 0;
     dir_ = Dir::None;
     nextRepeatMs_ = 0;
 }
@@ -154,7 +159,24 @@ std::vector<PadAction> PadLogic::Update(const PadSample& s) {
         dir_ = Dir::None;
     }
 
-    if (playNow && !playDown_) out.push_back(PadAction::PlayPause);
+    if (!cfg_.sourceSwitch) {
+        if (playNow && !playDown_) out.push_back(PadAction::PlayPause);  // at once, as before
+    } else {
+        if (playNow && !playDown_) {
+            playPressed_ = true;
+            playHeldOut_ = false;
+            playSinceMs_ = s.timeMs;
+        }
+        if (playNow && playPressed_ && !playHeldOut_ && s.timeMs - playSinceMs_ >= cfg_.switchHoldMs) {
+            playHeldOut_ = true;  // once per hold, however long it lasts
+            out.push_back(PadAction::SwitchSource);
+        }
+        if (!playNow && playPressed_) {
+            if (!playHeldOut_) out.push_back(PadAction::PlayPause);  // a short press counts when it is let go
+            playPressed_ = false;
+            playHeldOut_ = false;
+        }
+    }
     playDown_ = playNow;
 
     if (!stickArmed_) {
