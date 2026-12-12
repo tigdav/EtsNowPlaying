@@ -55,8 +55,8 @@ void LoadSettings(const std::wstring& dir) {
                 "extra_sources=1\r\n"
                 "\r\n"
                 "[touch]\r\n"
-                "; 1 = the buttons on the screen can be clicked with the mouse.\r\n"
-                "enabled=1\r\n"
+                "; 1 = the buttons on the screen can be clicked with the mouse (off by default).\r\n"
+                "enabled=0\r\n"
                 "\r\n"
                 "[gamepad]\r\n"
                 "; Media control with an XInput gamepad: hold the modifier, then right stick up/down = volume,\r\n"
@@ -101,7 +101,7 @@ void LoadSettings(const std::wstring& dir) {
     EnsureKey(ini, L"radio", L"cover_lookup", L"1");
     EnsureKey(ini, L"radio", L"cover_mode", L"cover");
     EnsureKey(ini, L"radio", L"extra_sources", L"1");
-    EnsureKey(ini, L"touch", L"enabled", L"1");
+    EnsureKey(ini, L"touch", L"enabled", L"0");
     EnsureKey(ini, L"gamepad", L"enabled", L"1");
     EnsureKey(ini, L"gamepad", L"modifier", L"LB");
     EnsureKey(ini, L"gamepad", L"play_pause", L"X");
@@ -137,7 +137,7 @@ void LoadSettings(const std::wstring& dir) {
     g_settings.radioStaleMs = static_cast<int>(GetPrivateProfileIntW(L"radio", L"pause_after_ms", 2500, ini.c_str()));
     g_settings.radioHoldMs = static_cast<int>(GetPrivateProfileIntW(L"radio", L"switch_hold_ms", 600, ini.c_str()));
     g_settings.extraSources = GetPrivateProfileIntW(L"radio", L"extra_sources", 1, ini.c_str()) != 0;
-    g_settings.touch = GetPrivateProfileIntW(L"touch", L"enabled", 1, ini.c_str()) != 0;
+    g_settings.touch = GetPrivateProfileIntW(L"touch", L"enabled", 0, ini.c_str()) != 0;
     g_settings.textureFinder = GetPrivateProfileIntW(L"debug", L"texture_finder", 0, ini.c_str()) != 0;
     g_settings.autoFit = static_cast<int>(GetPrivateProfileIntW(L"screen", L"auto_fit", 1, ini.c_str()));
 

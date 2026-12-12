@@ -41,7 +41,7 @@
 | **Radio** | Sender, Song und Interpret aus dem Spielradio, mit Song-Cover, Senderlogo oder deinem eigenen Bild |
 | **Spotify und andere Player** | Cover, Titel, Interpret, Album, Fortschrittsbalken und Play/Pause. Der Player kann im Hintergrund bleiben |
 | **Schaltet selbst um** | Radio an zeigt das Radio, Radio aus zeigt deinen Musik-Player |
-| **Klicken zum Steuern** | Zurück, Play/Pause, Weiter und Spulen mit der Maus, direkt auf dem Display |
+| **Klicken zum Steuern** | Zurück, Play/Pause, Weiter und Spulen mit der Maus, direkt auf dem Display (standardmäßig aus, [`[touch] enabled=1`](#einstellungen)) |
 | **Gamepad-Steuerung** | LB halten: rechter Stick für Lautstärke und Zurück/Weiter, X für Play/Pause, X halten wechselt Musik-App ↔ Radio. Für Radio und Musik-App ([Details, englisch](docs/GAMEPAD.md)) |
 | **Passt in jede Kabine** | Das Bild passt sich an das Display jedes Fahrzeugs an, nichts pro Truck einstellen |
 | **Eine Datei** | Nichts weiter zu installieren. Funktioniert mit TruckersMP |
@@ -73,10 +73,10 @@
 | **Spotify** | Einfach etwas abspielen |
 | **Einen anderen Player** | [`app_filter`](#einstellungen) ändern |
 | **Radio** | Das Radio im Spiel einschalten |
-| **Zurück, Play/Pause, Weiter** | Auf dem Truck-Display ⏮ ⏯ ⏭ anklicken |
+| **Zurück, Play/Pause, Weiter** | Auf dem Truck-Display ⏮ ⏯ ⏭ anklicken (nach dem Einschalten der Maussteuerung) |
 | **Vor- und zurückspulen** (Spotify) | Auf den Fortschrittsbalken klicken oder ihn ziehen |
 
-Zum Klicken muss der Mauszeiger in der Kabine sichtbar sein (rechte Maustaste nicht gedrückt halten).
+Die Maussteuerung ist **standardmäßig ausgeschaltet**. Zum Einschalten `[touch] enabled=1` in `EtsNowPlaying.ini` setzen und das Spiel neu starten. Zum Klicken muss der Mauszeiger in der Kabine sichtbar sein (rechte Maustaste nicht gedrückt halten).
 
 Apple Music, Deezer, Tidal und Amazon Music werden mit ihrem Namen angezeigt. Die Player werden über die Windows-Mediensteuerung ausgelesen.
 
@@ -98,7 +98,7 @@ Dokumente\Euro Truck Simulator 2\EtsNowPlaying\EtsNowPlaying.ini
 | `[radio] cover_lookup` | `1` | Song-Cover und Senderlogos online suchen. `0` = aus |
 | `[radio] cover_mode` | `cover` | `cover` = Song-Cover, oder das Senderlogo, wenn keins gefunden wird. `logo` = immer das Senderlogo |
 | `[radio] extra_sources` | `1` | Die optionale Datei `EtsNowPlaying.sources.ini` benutzen. `0` = nie |
-| `[touch] enabled` | `1` | Maus-Tasten auf dem Display. `0` = aus |
+| `[touch] enabled` | `0` | Maus-Tasten auf dem Display. Standardmäßig aus, `1` = an |
 | `[gamepad] enabled` | `1` | Mediensteuerung mit dem Gamepad. `0` = aus. Tasten, Schwellen und Zeiten: [docs/GAMEPAD.md](docs/GAMEPAD.md#settings) |
 
 > [!IMPORTANT]

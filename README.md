@@ -41,7 +41,7 @@
 | **Radio** | Station, song and artist from the game's radio, with the song cover, the station logo or your own picture |
 | **Spotify and other players** | Cover, title, artist, album, progress bar and play/pause. The player can stay in the background |
 | **Switches by itself** | Radio on shows the radio, radio off shows your music player |
-| **Click to control** | Previous, play/pause, next and seeking, with the mouse, right on the screen |
+| **Click to control** | Previous, play/pause, next and seeking, with the mouse, right on the screen (off by default, [`[touch] enabled=1`](#settings)) |
 | **Gamepad control** | Hold LB: right stick for volume and previous/next, X for play/pause, hold X to switch music app ↔ radio. For the radio and your music app ([details](docs/GAMEPAD.md)) |
 | **Fits every cabin** | The picture adapts to each vehicle's display, no setup per truck |
 | **One file** | Nothing else to install. Works with TruckersMP |
@@ -73,11 +73,11 @@
 | **Spotify** | Just play something |
 | **Another player** | Change [`app_filter`](#settings) |
 | **Radio** | Switch on the radio in the game |
-| **Previous, play/pause, next** | Click ⏮ ⏯ ⏭ on the truck screen |
+| **Previous, play/pause, next** | Click ⏮ ⏯ ⏭ on the truck screen (after enabling mouse control) |
 | **Rewind or fast-forward** (Spotify) | Click or drag on the progress bar |
 | **Volume, previous/next, play/pause with the gamepad** | Hold **LB**: right stick up/down, left/right, **X**. See [Gamepad media control](docs/GAMEPAD.md) |
 
-To click, the mouse pointer has to be visible in the cabin (don't hold the right mouse button).
+Mouse control is **off by default**. To use it, set `[touch] enabled=1` in `EtsNowPlaying.ini` and restart the game. To click, the mouse pointer has to be visible in the cabin (don't hold the right mouse button).
 
 Apple Music, Deezer, Tidal and Amazon Music are shown with their own names. Players are read through the Windows media controls.
 
@@ -99,7 +99,7 @@ Documents\Euro Truck Simulator 2\EtsNowPlaying\EtsNowPlaying.ini
 | `[radio] cover_lookup` | `1` | Look up song covers and station logos online. `0` = off |
 | `[radio] cover_mode` | `cover` | `cover` = song covers, or the station logo when none is found. `logo` = always the station logo |
 | `[radio] extra_sources` | `1` | Use the optional file `EtsNowPlaying.sources.ini`. `0` = never |
-| `[touch] enabled` | `1` | Mouse buttons on the screen. `0` = off |
+| `[touch] enabled` | `0` | Mouse buttons on the screen. Off by default, `1` = on |
 | `[gamepad] enabled` | `1` | Gamepad media control. `0` = off. Buttons, thresholds and timings: see [docs/GAMEPAD.md](docs/GAMEPAD.md#settings) |
 
 > [!IMPORTANT]
