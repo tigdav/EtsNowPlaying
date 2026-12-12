@@ -42,7 +42,7 @@
 | **Spotify und andere Player** | Cover, Titel, Interpret, Album, Fortschrittsbalken und Play/Pause. Der Player kann im Hintergrund bleiben |
 | **Schaltet selbst um** | Radio an zeigt das Radio, Radio aus zeigt deinen Musik-Player |
 | **Klicken zum Steuern** | Zurück, Play/Pause, Weiter und Spulen mit der Maus, direkt auf dem Display |
-| **Gamepad-Steuerung** | LB halten: rechter Stick für Lautstärke und Zurück/Weiter, X für Play/Pause. Für Radio und Musik-App ([Details, englisch](docs/GAMEPAD.md)) |
+| **Gamepad-Steuerung** | LB halten: rechter Stick für Lautstärke und Zurück/Weiter, X für Play/Pause, X halten wechselt Musik-App ↔ Radio. Für Radio und Musik-App ([Details, englisch](docs/GAMEPAD.md)) |
 | **Passt in jede Kabine** | Das Bild passt sich an das Display jedes Fahrzeugs an, nichts pro Truck einstellen |
 | **Eine Datei** | Nichts weiter zu installieren. Funktioniert mit TruckersMP |
 

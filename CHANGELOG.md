@@ -1,6 +1,22 @@
 # Changelog
 
-## 1.2.0 (unreleased)
+## 1.3.0 (unreleased)
+
+### Added
+
+- LB + hold X (700 ms) switches by hand between the music app and the game's radio: pauses the app and starts the
+  radio, or stops the radio and resumes the app. Once per hold; waits for the new state to confirm, never sends a
+  command twice, and keeps the previous source when the switch fails (app closed, radio does not start).
+- "Source → RADIO / SPOTIFY" panel on the cabin screen after a switch.
+- `[gamepad] source_switch` and `source_switch_hold_ms`.
+- Explicit play / pause commands to the media session (used by the switch, safe while the reported state lags).
+
+### Changed
+
+- With `source_switch=1` (default) a short LB + X is play/pause when X is let go, not when it is pressed, so that a
+  long hold never also pauses. `source_switch=0` restores the old behaviour.
+
+## 1.2.0
 
 ### Added
 

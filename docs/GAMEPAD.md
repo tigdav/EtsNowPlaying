@@ -9,7 +9,8 @@ extra program is needed: the plugin reads the controller itself, and the game ke
 | right stick **down** | volume down (repeats the same way) |
 | right stick **left** | previous track / previous radio station (once per push) |
 | right stick **right** | next track / next radio station (once per push) |
-| **X** | play/pause, or radio on/off (once per press) |
+| **X** (short press) | play/pause, or radio on/off — counts when X is let go |
+| **X** held for 0.7 s | switch between the music app and the radio (once per hold) |
 
 Without LB the gamepad works exactly as before. The buttons, thresholds and timings can be changed in
 [`EtsNowPlaying.ini`](#settings), and the whole feature can be switched off there without a new DLL.
@@ -26,6 +27,32 @@ The same one the cabin screen shows, and only that one:
 
 Switching is automatic: switch the radio on and the combos go to the radio, switch it off and they go back to the
 music app.
+
+### Switching the source by hand (LB + hold X)
+
+Hold LB and keep X down for `source_switch_hold_ms` (700 ms): the plugin switches between the music app and the radio,
+once, however long X stays down. A short press stays play/pause and now counts when X is let go, so a long hold never
+also pauses. Letting go of LB before X cancels the press: nothing happens.
+
+- **Music app → radio:** the app is paused (if it plays), then the radio is switched on. The screen shows the radio as
+  soon as the stream connects; the combos go to the radio right away.
+- **Radio → music app:** the radio is switched off, and once it is off the app is resumed (never both at once). The
+  combos go to the app right away.
+- A panel on the cabin screen says **Source → RADIO** or **Source → SPOTIFY** for `osd_ms`.
+
+The state of the radio and of the app arrives with a delay, so a switch waits for it to confirm (radio: up to 8 s,
+app: 5 s). Meanwhile another hold and a short X are ignored, so no command goes out twice. If the switch does not
+happen, the plugin keeps the previous source and the panel says **Not available**:
+
+| Situation | What happens |
+|---|---|
+| Music app closed (no media session) | radio keeps playing, "Not available SPOTIFY" |
+| `radio_control=0`, or the game did not take the input device | nothing is switched, "Not available RADIO" |
+| Radio does not start within 8 s | the app is resumed if it was playing before |
+| Radio does not go off within 5 s | the app is not started, the radio keeps playing |
+| App does not start within 5 s | the radio is switched back on |
+
+`source_switch=0` turns the hold off: X then works on press again, exactly as in 1.2.0.
 
 > [!IMPORTANT]
 > If the radio *also* reacts while Spotify is controlled, your `controls.sii` still binds the gamepad to the radio:
@@ -106,7 +133,9 @@ Section `[gamepad]` in `EtsNowPlaying.ini` (read at game start):
 | `ignore_when_paused` | `1` | Not while the game is paused (menus, loading) |
 | `radio_control` | `1` | `0` = never send anything to the game's radio |
 | `idle_play_radio` | `1` | Nothing to control at all: play/pause switches the radio on |
-| `osd` | `1` | Volume panel on the cabin screen |
+| `source_switch` | `1` | Holding `play_pause` switches music app ↔ radio; `0` = off (play/pause on press, as before) |
+| `source_switch_hold_ms` | `700` | How long `play_pause` has to be held for the switch (200..5000) |
+| `osd` | `1` | Volume / source panel on the cabin screen |
 | `osd_ms` | `2000` | How long it stays |
 
 A complete example is in [`config/EtsNowPlaying.example.ini`](../config/EtsNowPlaying.example.ini).
@@ -139,6 +168,11 @@ these in the game, with `Documents\Euro Truck Simulator 2\EtsNowPlaying\diag.log
 6. Alt+Tab to another window: combos do nothing.
 7. Pull the controller out and back in: `disconnected` / `connected` in the log, combos work again.
 8. `enabled=0`: `GAMEPAD off` in the log, nothing reacts.
+9. Spotify playing: hold LB + X for about a second. Spotify pauses, the radio starts, the panel shows
+   **Source → RADIO**, LB + right now changes the station. No play/pause when X is let go.
+10. Radio playing: hold LB + X again. The radio stops, Spotify resumes, **Source → SPOTIFY**. Never both audible.
+11. Short LB + X still pauses/resumes, on release. Holding X for 5 s switches only once.
+12. Close Spotify, radio on, hold LB + X: **Not available**, the radio keeps playing (`player_unavailable` in the log).
 
 ## Limitations
 

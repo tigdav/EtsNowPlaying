@@ -42,7 +42,7 @@
 | **Spotify and other players** | Cover, title, artist, album, progress bar and play/pause. The player can stay in the background |
 | **Switches by itself** | Radio on shows the radio, radio off shows your music player |
 | **Click to control** | Previous, play/pause, next and seeking, with the mouse, right on the screen |
-| **Gamepad control** | Hold LB: right stick for volume and previous/next, X for play/pause. For the radio and your music app ([details](docs/GAMEPAD.md)) |
+| **Gamepad control** | Hold LB: right stick for volume and previous/next, X for play/pause, hold X to switch music app ↔ radio. For the radio and your music app ([details](docs/GAMEPAD.md)) |
 | **Fits every cabin** | The picture adapts to each vehicle's display, no setup per truck |
 | **One file** | Nothing else to install. Works with TruckersMP |
 
