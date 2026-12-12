@@ -67,8 +67,7 @@ SourceState CurrentState(const MediaSnapshot& media) {
     s.radioActive = radio.active;
     s.radioHolding = !radio.active && g_lastRadioActiveMs != 0 &&
                      (radio.connecting || now - g_lastRadioActiveMs < static_cast<uint64_t>(std::max(GetSettings().radioHoldMs, 0)));
-    s.playerSession = media.hasSession;
-    s.playerPlaying = media.hasSession && media.playing;
+    s.playerShown = media.hasSession && !media.title.empty();  // the screen shows the player (Renderer::Frame)
     return s;
 }
 
@@ -91,8 +90,8 @@ void Dispatch(PadAction a) {
     const MediaTarget target = g_router.Route(state, a);
     const bool volume = a == PadAction::VolumeUp || a == PadAction::VolumeDown;
     const int dir = a == PadAction::VolumeUp ? 1 : -1;
-    Logf("GAMEPAD %s -> %s (radio=%d hold=%d session=%d playing=%d)", PadActionName(a), MediaTargetName(target), state.radioActive,
-         state.radioHolding, state.playerSession, state.playerPlaying);
+    Logf("GAMEPAD %s -> %s (radio=%d hold=%d player=%d playing=%d)", PadActionName(a), MediaTargetName(target), state.radioActive,
+         state.radioHolding, state.playerShown, media.hasSession && media.playing);
 
     if (target == MediaTarget::Player) {
         switch (a) {
@@ -121,10 +120,10 @@ void Dispatch(PadAction a) {
     }
 }
 
+// Keeps the radio "holding" state (station switch) up to date between commands, like the renderer does every frame.
 void Tick() {
-    // Six times a second is plenty to know which source played last.
-    if (++g_tick % 10 != 0) return;
-    g_router.Observe(CurrentState(MediaGetSnapshot()));
+    if (++g_tick % 6 != 0) return;
+    CurrentState(MediaGetSnapshot());
 }
 
 }  // namespace
