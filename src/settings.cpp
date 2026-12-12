@@ -83,6 +83,10 @@ void LoadSettings(const std::wstring& dir) {
                 "radio_control=1\r\n"
                 "; 1 = when nothing plays and no music app is open, play/pause switches the game's radio on.\r\n"
                 "idle_play_radio=1\r\n"
+                "; 1 = holding play_pause for source_switch_hold_ms switches between the music app and the game's radio\r\n"
+                ";     (a short press stays play/pause and counts when the button is let go).\r\n"
+                "source_switch=1\r\n"
+                "source_switch_hold_ms=700\r\n"
                 "; Volume indicator on the cabin screen, shown for osd_ms milliseconds.\r\n"
                 "osd=1\r\n"
                 "osd_ms=2000\r\n";
@@ -112,6 +116,8 @@ void LoadSettings(const std::wstring& dir) {
     EnsureKey(ini, L"gamepad", L"ignore_when_paused", L"1");
     EnsureKey(ini, L"gamepad", L"radio_control", L"1");
     EnsureKey(ini, L"gamepad", L"idle_play_radio", L"1");
+    EnsureKey(ini, L"gamepad", L"source_switch", L"1");
+    EnsureKey(ini, L"gamepad", L"source_switch_hold_ms", L"700");
     EnsureKey(ini, L"gamepad", L"osd", L"1");
     EnsureKey(ini, L"gamepad", L"osd_ms", L"2000");
     WritePrivateProfileStringW(L"beta", L"touch", nullptr, ini.c_str());
@@ -168,13 +174,15 @@ void LoadSettings(const std::wstring& dir) {
         g.ignoreWhenPaused = Int(L"ignore_when_paused", 1) != 0;
         g.radioControl = Int(L"radio_control", 1) != 0;
         g.idlePlayRadio = Int(L"idle_play_radio", 1) != 0;
+        g.sourceSwitch = Int(L"source_switch", 1) != 0;
+        g.switchHoldMs = Int(L"source_switch_hold_ms", 700);
         g.osd = Int(L"osd", 1) != 0;
         g.osdMs = Int(L"osd_ms", 2000);
         Logf("SETTINGS gamepad enabled=%d modifier=%s play_pause=%s controller=%d poll_hz=%d stick=%d/%d%% step=%d%% repeat=%d/%dms "
-             "focus=%d paused=%d radio=%d idle_radio=%d osd=%d/%dms",
+             "focus=%d paused=%d radio=%d idle_radio=%d osd=%d/%dms switch=%d/%dms",
              g.enabled, g.modifier.c_str(), g.playPause.c_str(), g.controller + 1, g.pollHz, g.activatePercent, g.releasePercent,
              g.volumeStep, g.repeatDelayMs, g.repeatIntervalMs, g.requireFocus, g.ignoreWhenPaused, g.radioControl, g.idlePlayRadio,
-             g.osd, g.osdMs);
+             g.osd, g.osdMs, g.sourceSwitch, g.switchHoldMs);
     }
 
     Logf("SETTINGS flip_vertical=%d auto_fit=%d app_filter='%s' cover_lookup=%d cover_mode=%s touch=%d", g_settings.flipVertical,
