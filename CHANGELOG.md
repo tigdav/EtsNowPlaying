@@ -6,7 +6,7 @@ own changes are listed in its [releases](https://github.com/jxhnch/EtsNowPlaying
 Fork versions are named after the upstream version they are based on: `1.1.5-gamepad.1` is the first fork build on top
 of upstream 1.1.5.
 
-## 1.1.5-gamepad.1 (unreleased)
+## 1.1.5-gamepad.1 (2026-12-13)
 
 Based on upstream 1.1.5 (`78694ec`). Everything new is off by default; with the defaults the plugin behaves like
 upstream 1.1.5.
