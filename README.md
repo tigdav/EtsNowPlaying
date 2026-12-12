@@ -1,208 +1,168 @@
-<h1 align="center">EtsNowPlaying</h1>
+# EtsNowPlaying with gamepad media control
+
+[![Build](https://github.com/tigdav/EtsNowPlaying/actions/workflows/build.yml/badge.svg?branch=gamepad)](https://github.com/tigdav/EtsNowPlaying/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/tigdav/EtsNowPlaying?include_prereleases&sort=semver)](https://github.com/tigdav/EtsNowPlaying/releases)
+[![C++](https://img.shields.io/badge/C%2B%2B-20-blue)](CMakeLists.txt)
+[![Platform](https://img.shields.io/badge/platform-Windows%20x64-blue)](#compatibility)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+A fork of [EtsNowPlaying](https://github.com/jxhnch/EtsNowPlaying) by [jxhnch](https://github.com/jxhnch). The plugin
+shows what is playing on the truck's GPS screen in Euro Truck Simulator 2 and American Truck Simulator: the in-game
+radio, Spotify or another media player. This fork adds optional gamepad media control. With an XInput controller you
+can change the volume, skip tracks or stations, play and pause, and switch between the music app and the radio,
+without taking your hands off the controller.
+
+The fork changes nothing else in the plugin. The gamepad feature is off by default, so with the default settings the
+plugin works like the original 1.1.5. The feature is offered to the original project as pull requests.
 
 <p align="center">
-  <strong>See what you are listening to on your truck's GPS screen.</strong><br>
-  For Euro Truck Simulator 2 and American Truck Simulator: in-game radio and Spotify, right in the cabin.
+  <img src="docs/images/radio.png" alt="In-game radio with the song cover on the truck display" width="49%"/>
+  <img src="docs/images/spotify.png" alt="Spotify with playback controls on the truck display" width="49%"/>
 </p>
 
-> [!NOTE]
-> **This is a fork** of [jxhnch/EtsNowPlaying](https://github.com/jxhnch/EtsNowPlaying), the original plugin by
-> jxhnch; all credit for EtsNowPlaying goes to its author. The fork adds optional
-> [gamepad media control](docs/GAMEPAD.md) (off by default) and offers it to the original project as pull requests.
-> Fork builds: [Releases of this fork](https://github.com/tigdav/EtsNowPlaying/releases) ·
-> [changes](CHANGELOG.md) ·
-> [![build](https://github.com/tigdav/EtsNowPlaying/actions/workflows/build.yml/badge.svg?branch=gamepad)](https://github.com/tigdav/EtsNowPlaying/actions/workflows/build.yml).
-> The download buttons and links below lead to the original plugin's releases, without the gamepad feature.
-> Problems with the gamepad feature: please report them in this fork, not to the original project.
+## What the fork adds
 
-<p align="center">
-  <a href="https://github.com/jxhnch/EtsNowPlaying/releases/latest"><img src="https://img.shields.io/github/v/release/jxhnch/EtsNowPlaying?style=flat-square&label=release&color=c9484f" alt="Latest release"></a>
-  <a href="https://github.com/jxhnch/EtsNowPlaying/releases"><img src="https://img.shields.io/github/downloads/jxhnch/EtsNowPlaying/total?style=flat-square&label=downloads&color=c9484f" alt="Total downloads"></a>
-  <img src="https://img.shields.io/badge/games-ETS2%20%7C%20ATS-1a2133?style=flat-square" alt="Games: ETS2 and ATS">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1a2133?style=flat-square" alt="License: MIT"></a>
-</p>
+- **Gamepad media control**: hold LB, then use the right stick for the volume and previous/next, and X for
+  play/pause. Without LB, the controller works as before.
+- **The source the screen shows**: commands go to the in-game radio while it plays, otherwise to the music app. They
+  never go to both.
+- **App volume**: the music app's own entry in the Windows volume mixer changes. The system volume and the game volume
+  stay the same.
+- **Source switch**: hold X to switch between the music app and the radio. The two never play at the same time.
+- **Spotify start** (optional): switching to Spotify while it is closed starts it minimized.
+- **On-screen panel**: shows the volume level and the selected source on the cabin screen.
+- **Binding helper**: `tools/patch_controls.py` removes gamepad radio bindings that would conflict, and backs up the
+  file first.
 
-<p align="center">
-  <a href="https://github.com/jxhnch/EtsNowPlaying/releases/latest/download/EtsNowPlaying.dll"><img src="https://img.shields.io/badge/Download-EtsNowPlaying.dll-c9484f?style=for-the-badge" alt="Download EtsNowPlaying.dll"></a>
-</p>
+Everything else is the original plugin: radio and media player info with covers and station logos, automatic
+switching between the radio and the player, mouse controls on the screen, and a picture that fits each cabin. The
+[original README](https://github.com/jxhnch/EtsNowPlaying#readme) describes these features.
 
-<p align="center">
-  <b>English</b> · <a href="README.de.md">Deutsch</a>
-</p>
+## Gamepad controls
 
-<p align="center">
-  <a href="docs/images/radio.png"><img src="docs/images/radio.png" alt="In-game radio with song cover on the truck display" width="49%"></a>
-  <a href="docs/images/spotify.png"><img src="docs/images/spotify.png" alt="Spotify with controls on the truck display" width="49%"></a>
-</p>
-
-<p align="center">
-  <a href="#features">Features</a> ·
-  <a href="#install">Install</a> ·
-  <a href="#controls">Controls</a> ·
-  <a href="#settings">Settings</a> ·
-  <a href="#something-wrong">Help</a> ·
-  <a href="#privacy-policy--terms-of-use">Privacy</a>
-</p>
-
-## Features
-
-| | |
+| Hold **LB** and | Action |
 |---|---|
-| **Radio** | Station, song and artist from the game's radio, with the song cover, the station logo or your own picture |
-| **Spotify and other players** | Cover, title, artist, album, progress bar and play/pause. The player can stay in the background |
-| **Switches by itself** | Radio on shows the radio, radio off shows your music player |
-| **Click to control** | Previous, play/pause, next and seeking, with the mouse, right on the screen |
-| **Gamepad control** (optional, off by default) | Hold LB: right stick for volume and previous/next, X for play/pause, hold X to switch music app ↔ radio. For the radio and your music app ([details](docs/GAMEPAD.md)) |
-| **Fits every cabin** | The picture adapts to each vehicle's display, no setup per truck |
-| **One file** | Nothing else to install. Works with TruckersMP |
+| right stick up / down | volume up / down (repeats while held) |
+| right stick left / right | previous / next track or radio station |
+| **X**, short press | play/pause, or radio on/off |
+| **X**, hold for 0.7 s | switch between the music app and the radio |
 
-## Install
+Commands go to whatever the cabin screen shows. Buttons, thresholds and timings can be changed. The
+[gamepad guide](docs/GAMEPAD.md) explains how the source is chosen, all settings and troubleshooting.
+
+## Installation
 
 1. Close the game.
-2. [Download **`EtsNowPlaying.dll`**](https://github.com/jxhnch/EtsNowPlaying/releases/latest/download/EtsNowPlaying.dll) (all versions are on the [Releases](https://github.com/jxhnch/EtsNowPlaying/releases) page).
-3. Put it into the game's `plugins` folder. Create the folder if it does not exist. For ETS2:
+2. Download `EtsNowPlaying.dll` from the [releases of this fork](https://github.com/tigdav/EtsNowPlaying/releases).
+   Optionally check it against `SHA256SUMS.txt`: `Get-FileHash EtsNowPlaying.dll` in PowerShell.
+3. Copy it into the game's plugin folder. Create the `plugins` folder if it does not exist:
 
    ```text
-   ...\Steam\steamapps\common\Euro Truck Simulator 2\bin\win_x64\plugins\
+   ...\steamapps\common\Euro Truck Simulator 2\bin\win_x64\plugins\
    ```
 
-   For ATS, use the same `bin\win_x64\plugins\` folder inside `American Truck Simulator`.
+   For ATS, use the same folder inside `American Truck Simulator`. If the original plugin is installed, the fork's
+   DLL replaces it: both use the same file name and settings.
+4. Start the game, load your profile and sit in the cabin. The plugin replaces the GPS display and creates its
+   settings file on the first start.
 
-4. Start the game, load your profile and sit in the cabin. The new screen replaces the GPS display.
+### Enabling the gamepad control
 
-> [!TIP]
-> Still seeing the normal GPS? Restart the game once. The plugin sets itself up on the first start.
+1. Close the game and open the settings file:
 
-> [!IMPORTANT]
-> Remove other plugins that change the GPS screen first. They would get in each other's way.
+   ```text
+   Documents\Euro Truck Simulator 2\EtsNowPlaying\EtsNowPlaying.ini
+   ```
 
-## Controls
+2. In the `[gamepad]` section, set `enabled=1`.
+3. If your game controls bind the gamepad to the radio, remove those bindings first. Otherwise the radio reacts
+   twice. The game's options menu or the included script can do this; see
+   [Avoid double radio reactions](docs/GAMEPAD.md#avoid-double-radio-reactions).
+4. Start the game, hold LB and push the right stick.
 
-| You want | Do this |
-|---|---|
-| **Spotify** | Just play something |
-| **Another player** | Change [`app_filter`](#settings) |
-| **Radio** | Switch on the radio in the game |
-| **Previous, play/pause, next** | Click ⏮ ⏯ ⏭ on the truck screen |
-| **Rewind or fast-forward** (Spotify) | Click or drag on the progress bar |
-| **Volume, previous/next, play/pause with the gamepad** | Turn it on with `[gamepad] enabled=1`, then hold **LB**: right stick up/down, left/right, **X**. See [Gamepad media control](docs/GAMEPAD.md) |
+## Configuration
 
-To click, the mouse pointer has to be visible in the cabin (don't hold the right mouse button).
+The settings are in the `[gamepad]` section of `EtsNowPlaying.ini`. They are read when the game starts.
 
-Apple Music, Deezer, Tidal and Amazon Music are shown with their own names. Players are read through the Windows media controls.
-
-Song titles for radio come from the stream itself. A few stations send no titles and only show their name, see [extra song sources](#extra-song-sources).
-
-## Settings
-
-The file is created on the first start (for ATS in the `American Truck Simulator` folder):
-
-```text
-Documents\Euro Truck Simulator 2\EtsNowPlaying\EtsNowPlaying.ini
-```
-
-| Setting | Default | What it does |
+| Key | Default | Description |
 |---|---|---|
-| `[screen] auto_fit` | `1` | Fit the picture to each vehicle's display. `0` = off |
-| `[screen] flip_vertical` | `1` | Set `0` if the picture is upside down (only used when `auto_fit=0`) |
-| `[media] app_filter` | `spotify` | Only show this app (part of its name). Empty = any media player |
-| `[radio] cover_lookup` | `1` | Look up song covers and station logos online. `0` = off |
-| `[radio] cover_mode` | `cover` | `cover` = song covers, or the station logo when none is found. `logo` = always the station logo |
-| `[radio] extra_sources` | `1` | Use the optional file `EtsNowPlaying.sources.ini`. `0` = never |
-| `[touch] enabled` | `1` | Mouse buttons on the screen. `0` = off |
-| `[gamepad] enabled` | `0` | Gamepad media control, off by default. `1` = on. Buttons, thresholds and timings: see [docs/GAMEPAD.md](docs/GAMEPAD.md#settings) |
+| `enabled` | `0` | Gamepad media control: `1` = on |
+| `modifier` | `LB` | Button to hold for the combos, several with `+` (`LB+RB`) |
+| `play_pause` | `X` | Play/pause button while the modifier is held |
+| `source_switch` | `1` | Hold `play_pause` to switch between the music app and the radio |
+| `source_switch_hold_ms` | `700` | Hold time for the source switch, in ms |
+| `launch_player` | `0` | `1` = switching to a closed Spotify starts it minimized |
+| `radio_control` | `1` | `0` = never send commands to the in-game radio |
 
-> [!IMPORTANT]
-> Gamepad control is off until you set `[gamepad] enabled=1`. If your game controls bind the gamepad to the radio,
-> remove those bindings first (in the game's options, or with `tools/patch_controls.py`), otherwise the radio reacts
-> twice. See [Avoid double radio reactions](docs/GAMEPAD.md#avoid-double-radio-reactions).
+The [gamepad guide](docs/GAMEPAD.md#settings) lists all keys, and
+[`config/EtsNowPlaying.example.ini`](config/EtsNowPlaying.example.ini) shows every setting with its default value.
+The [original README](https://github.com/jxhnch/EtsNowPlaying#settings) describes the plugin's other settings
+(screen, media player, covers, mouse control).
 
-## Covers, logos and your own pictures
+## Uninstallation
 
-For radio, the plugin shows the first of these it has:
+- **Gamepad control only**: set `[gamepad] enabled=0` and restart the game. The plugin then does not read the
+  controller and does not register its input device.
+- **Whole plugin**: close the game and delete `EtsNowPlaying.dll` from `bin\win_x64\plugins\`. If you want, also
+  delete `Documents\Euro Truck Simulator 2\EtsNowPlaying\` (settings, log and cached pictures).
+- **Radio bindings**: restore the `controls.sii.bak-…` backup made by `patch_controls.py`, or bind the radio again in
+  the game's options.
 
-1. The song's **cover**, found online by artist and title. Short titles must match exactly, so unrelated covers are rare. Skipped with `cover_mode=logo`.
-2. The station's **logo** from radio-browser.info.
-3. The station's **initials**.
+## Compatibility
 
-**Your own picture** for a station without a logo, or with a wrong one: name the file like the station, for example `Real Hardstyle.png`, and put it here:
+| | Status |
+|---|---|
+| Euro Truck Simulator 2 1.62.3.3s, Windows 11 | tested in the game |
+| Flydigi Direwolf 4 in XInput mode | tested in the game |
+| Spotify (Microsoft Store version), including `launch_player` | tested in the game |
+| American Truck Simulator | not tested |
+| Other XInput controllers, or other controllers through Steam Input | not tested |
+| Other music apps, Spotify desktop version with `launch_player` | not tested |
 
-```text
-Documents\Euro Truck Simulator 2\EtsNowPlaying\logos\custom\
-```
+Game versions supported by the plugin itself are listed in the
+[original releases](https://github.com/jxhnch/EtsNowPlaying/releases).
 
-- The name is the station name from your `live_streams.sii`. Upper and lower case do not matter.
-- PNG, JPG, WEBP, GIF, BMP and ICO work.
-- Your picture replaces the online logo. It is read from your PC only and also works with `cover_lookup=0`.
-- Restart the game after adding a file. The plugin creates the folder, with a short note, on the first start.
+## Building from source
 
-## Extra song sources
-
-*Optional.* Some stations only send the name of a **show** in their stream, not the song (Real Hardstyle Radio does this during its shows). If such a station also offers the current song on a web address, you can add it to `EtsNowPlaying.sources.ini`, next to the settings file.
-
-<details>
-<summary><b>How to add a source</b></summary>
-<br>
-
-The plugin creates the file on the first start, with one entry for Real Hardstyle Radio. For every entry you say how to recognise the station (`match`), where to ask (`url`) and where the song is inside the answer (`title`, optionally `artist`):
-
-```ini
-[Real Hardstyle]
-enabled=1
-match=realhardstyle|real hardstyle
-url=https://api.realhardstyle.com/get/nowplaying
-title=response.activeSession.rawTitle
-interval=10
-```
-
-The address is only asked while the station is playing (every 10 seconds by default). If it gives no song or cannot be reached, the title from the stream is shown as usual. If the stream already carries the song, its artist is kept.
-
-Set `enabled=0` to switch off one entry, or `extra_sources=0` in the settings file to switch off all of them.
-
-**Real Hardstyle does not play at all?** The game cannot follow the https redirect of `https://stream.realhardstyle.nl/`. Use this address in `live_streams.sii` instead:
+Requirements: Windows x64 and the Visual Studio 2022 Build Tools with the C++ workload.
 
 ```text
-http://server-23.stream-server.nl:8326/
+build.bat
+build\etsnp_tests.exe
+python tools\test_patch_controls.py
 ```
 
-</details>
+`build.bat` builds `build\EtsNowPlaying.dll` (Release x64) and the unit tests. `build-portable.bat` does the same
+with a portable MSVC toolchain instead of a Visual Studio installation; the comments in the script explain the setup.
 
-## Something wrong?
+[GitHub Actions](.github/workflows/build.yml) builds and tests every push to `gamepad` on `windows-2022` with the
+same `build.bat`. Release DLLs are these CI builds, published unchanged after testing in the game, with SHA-256 checksums
+([release process](docs/RELEASING.md)).
 
-Please [open an issue](https://github.com/jxhnch/EtsNowPlaying/issues) and attach the log file:
+## Documentation
 
-```text
-Documents\Euro Truck Simulator 2\EtsNowPlaying\diag.log
-```
+- [docs/GAMEPAD.md](docs/GAMEPAD.md): gamepad controls, setup, settings, troubleshooting
+- [CHANGELOG.md](CHANGELOG.md): changes in this fork
+- [docs/RELEASING.md](docs/RELEASING.md): branches, releases and syncing with the original project
+- [Original README](https://github.com/jxhnch/EtsNowPlaying#readme): all other plugin features, also in
+  [German](README.de.md)
 
-**After a game update:** a new game version can move something the plugin relies on. The plugin then leaves (or puts back) the normal GPS and tells you in a small window ("does not support this game version yet", once per game version). Check the [Releases](https://github.com/jxhnch/EtsNowPlaying/releases) page for an update. If there is none yet, open an issue with the log.
+## Privacy
 
-## Build it yourself
+The gamepad feature makes no network requests and sends no data. With `launch_player=1`, it starts the locally
+installed Spotify app. The plugin's own web requests (song covers, station logos, extra song sources) and how to
+turn them off are described in the original
+[privacy policy](https://github.com/jxhnch/EtsNowPlaying#privacy-policy--terms-of-use). It also applies to this fork.
 
-You need the Visual Studio 2022 Build Tools (C++). Run `build.bat`. The plugin is then in `build\EtsNowPlaying.dll`.
+## Reporting problems
 
-Without a Visual Studio installation: `build-portable.bat` uses a portable MSVC + Windows SDK (made with
-[portable-msvc.py](https://gist.github.com/mmozeiko/7f3162ec2988e81e56d5c4e22cde9977)) and the portable CMake and Ninja
-zips, from `..\toolchain` or the folder in `ETSNP_TOOLCHAIN`. It also builds and runs the unit tests (`ctest`).
-`python tools\test_patch_controls.py` tests the `controls.sii` tool. Changes: [CHANGELOG.md](CHANGELOG.md).
+Please report problems with the gamepad feature or with builds of this fork in this repository's
+[issues](https://github.com/tigdav/EtsNowPlaying/issues), and attach
+`Documents\Euro Truck Simulator 2\EtsNowPlaying\diag.log`. If a problem also happens with the original plugin, report
+it to the [original project](https://github.com/jxhnch/EtsNowPlaying/issues).
 
-Included are [MinHook](https://github.com/TsudaKageyu/minhook) and the SCS SDK headers, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+## License
 
-## Privacy Policy & Terms of Use
-
-**Privacy.** EtsNowPlaying has no accounts, no analytics and no telemetry of its own. It reads what is playing from the game's radio stream and the Windows media controls on your PC. For covers, logos and extra song sources it makes these web requests:
-
-| Purpose | Sent to | What is sent | Switch off |
-|---|---|---|---|
-| Radio song cover | iTunes Search (Apple) and Deezer | Artist and song title | `cover_lookup=0` or `cover_mode=logo` |
-| Station logo | radio-browser.info | Station name, stream address and, if your station list has a two-letter code for it, that code | `cover_lookup=0` |
-| Image download | The server hosting the image. For logos, this is the address listed by radio-browser.info | A request for the image | `cover_lookup=0` |
-| Extra song source, only while that station plays (every few seconds) | The address in `EtsNowPlaying.sources.ini` (one for Real Hardstyle Radio is included and enabled) | A request without data about you | `extra_sources=0`, or `enabled=0` for the entry |
-
-As with any web request, each of these servers sees your IP address. No personal data, game data or Spotify data is sent.
-
-**To switch off all of these online requests, set both `cover_lookup=0` and `extra_sources=0`.** Your own pictures in `logos\custom` never leave your PC. Logos are cached in `Documents\Euro Truck Simulator 2\EtsNowPlaying\logos`, and `diag.log` stays on your PC unless you send it yourself.
-
-**Terms.** Free software under the [MIT License](LICENSE), provided "as is" without warranty. The plugin changes game code in memory: use it at your own risk and follow the rules of the servers you play on (e.g. TruckersMP). Covers and logos belong to their rights holders and are only displayed, not stored beyond the logo cache; the terms of iTunes, Deezer and radio-browser.info apply to their data. Not affiliated with SCS Software, TruckersMP, Spotify, Apple, Deezer, Tidal or Amazon.
-
-[MIT License](LICENSE)
+EtsNowPlaying is copyright (c) 2026 jxhnch and licensed under the MIT License; this fork's changes use the same
+license. See [LICENSE](LICENSE). Third-party components (MinHook, SCS SDK headers) are listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Not affiliated with SCS Software or Spotify.

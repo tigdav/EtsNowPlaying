@@ -65,6 +65,10 @@ git switch main && git merge --ff-only upstream/main
 git switch gamepad && git merge main
 ```
 
+`README.md` on `gamepad` is the fork's own. If a merge conflicts there, keep the fork's version and carry over
+what matters for the fork by hand (for example a new setting or a changed install step). The other files usually
+merge on their own.
+
 ## Pull requests to upstream
 
 The `pr/*` branches start from upstream `main` and contain only what the original project needs (no fork version,
