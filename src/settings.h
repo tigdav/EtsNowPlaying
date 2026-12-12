@@ -5,7 +5,7 @@ namespace ep {
 
 // [gamepad]: media control with an XInput controller (modifier + right stick / play button).
 struct GamepadSettings {
-    bool enabled = true;              // enabled: 0 = the whole feature is off (no polling, no radio commands)
+    bool enabled = false;             // enabled: off by default; 0 = no polling, no radio commands, no input device
     std::string modifier = "LB";      // modifier: button(s) to hold, e.g. LB, RB, LB+RB
     std::string playPause = "X";      // play_pause: button for play/pause while the modifier is held
     int controller = -1;              // controller: XInput slot 1..4, 0 = the first one that is connected
@@ -20,7 +20,7 @@ struct GamepadSettings {
     bool radioControl = true;         // radio_control: commands may go to the game's radio
     bool idlePlayRadio = true;        // idle_play_radio: nothing to control -> play/pause switches the radio on
     bool sourceSwitch = true;         // source_switch: modifier + hold play_pause switches player <-> radio
-    bool launchPlayer = true;         // launch_player: switching to a closed Spotify starts it (minimized)
+    bool launchPlayer = false;        // launch_player: switching to a closed Spotify starts it (minimized)
     int switchHoldMs = 700;           // source_switch_hold_ms: how long play_pause has to be held for the switch
     bool osd = true;                  // osd: volume indicator on the cabin screen
     int osdMs = 2000;                 // osd_ms

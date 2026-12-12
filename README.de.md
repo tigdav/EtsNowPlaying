@@ -99,7 +99,7 @@ Dokumente\Euro Truck Simulator 2\EtsNowPlaying\EtsNowPlaying.ini
 | `[radio] cover_mode` | `cover` | `cover` = Song-Cover, oder das Senderlogo, wenn keins gefunden wird. `logo` = immer das Senderlogo |
 | `[radio] extra_sources` | `1` | Die optionale Datei `EtsNowPlaying.sources.ini` benutzen. `0` = nie |
 | `[touch] enabled` | `1` | Maus-Tasten auf dem Display. `0` = aus |
-| `[gamepad] enabled` | `1` | Mediensteuerung mit dem Gamepad. `0` = aus. Tasten, Schwellen und Zeiten: [docs/GAMEPAD.md](docs/GAMEPAD.md#settings) |
+| `[gamepad] enabled` | `0` | Mediensteuerung mit dem Gamepad, standardmäßig aus. `1` = an. Tasten, Schwellen und Zeiten: [docs/GAMEPAD.md](docs/GAMEPAD.md#settings) |
 
 > [!IMPORTANT]
 > Damit das Gamepad das Spielradio steuern kann, entferne zuerst die Gamepad-Belegungen der Radio-Steuerung aus deiner

@@ -56,7 +56,7 @@ happen, the plugin keeps the previous source and the panel says **Not available*
 
 ### Starting a closed Spotify (`launch_player`)
 
-With `launch_player=1` (default), switching from the radio to Spotify while Spotify is not running starts it in the
+With `launch_player=1` (off by default), switching from the radio to Spotify while Spotify is not running starts it in the
 background (`--minimized`; desktop version from `%APPDATA%\Spotify`, or the Microsoft Store version). The panel says
 **Starting SPOTIFY**. The radio keeps playing, and the combos keep controlling it, until Spotify's media session shows
 up (usually 3–10 s; Spotify comes back paused on the last track). Then the radio goes off and Spotify plays.
@@ -133,7 +133,7 @@ Section `[gamepad]` in `EtsNowPlaying.ini` (read at game start):
 
 | Key | Default | What it does |
 |---|---|---|
-| `enabled` | `1` | `0` = off: no polling, no commands, the gamepad works as without the plugin |
+| `enabled` | `0` | Off by default. `1` = on. `0`: no polling, no commands, no input device; the gamepad works as without the plugin |
 | `modifier` | `LB` | Button(s) to hold: `A B X Y LB RB BACK START LS RS DPAD_UP DPAD_DOWN DPAD_LEFT DPAD_RIGHT`, several with `+` (`LB+RB`) |
 | `play_pause` | `X` | Play/pause button while the modifier is held |
 | `controller` | `0` | XInput controller `1`..`4`; `0` = the first one that is connected |
@@ -149,7 +149,7 @@ Section `[gamepad]` in `EtsNowPlaying.ini` (read at game start):
 | `idle_play_radio` | `1` | Nothing to control at all: play/pause switches the radio on |
 | `source_switch` | `1` | Holding `play_pause` switches music app ↔ radio; `0` = off (play/pause on press, as before) |
 | `source_switch_hold_ms` | `700` | How long `play_pause` has to be held for the switch (200..5000) |
-| `launch_player` | `1` | Switching to a closed Spotify starts it minimized and resumes the last track; `0` = off |
+| `launch_player` | `0` | `1` = switching to a closed Spotify starts it minimized and resumes the last track. Off by default |
 | `osd` | `1` | Volume / source panel on the cabin screen |
 | `osd_ms` | `2000` | How long it stays |
 

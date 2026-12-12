@@ -60,8 +60,8 @@ void LoadSettings(const std::wstring& dir) {
                 "\r\n"
                 "[gamepad]\r\n"
                 "; Media control with an XInput gamepad: hold the modifier, then right stick up/down = volume,\r\n"
-                "; left/right = previous/next, play_pause button = play/pause. 0 = off (the gamepad works as before).\r\n"
-                "enabled=1\r\n"
+                "; left/right = previous/next, play_pause button = play/pause. Off by default: 1 = on (restart the game).\r\n"
+                "enabled=0\r\n"
                 "; Buttons: A B X Y LB RB BACK START LS RS DPAD_UP DPAD_DOWN DPAD_LEFT DPAD_RIGHT, several with + (LB+RB).\r\n"
                 "modifier=LB\r\n"
                 "play_pause=X\r\n"
@@ -87,8 +87,8 @@ void LoadSettings(const std::wstring& dir) {
                 ";     (a short press stays play/pause and counts when the button is let go).\r\n"
                 "source_switch=1\r\n"
                 "source_switch_hold_ms=700\r\n"
-                "; 1 = switching to Spotify while it is closed starts it minimized and resumes the last track.\r\n"
-                "launch_player=1\r\n"
+                "; 1 = switching to Spotify while it is closed starts it minimized and resumes the last track (off by default).\r\n"
+                "launch_player=0\r\n"
                 "; Volume indicator on the cabin screen, shown for osd_ms milliseconds.\r\n"
                 "osd=1\r\n"
                 "osd_ms=2000\r\n";
@@ -104,7 +104,7 @@ void LoadSettings(const std::wstring& dir) {
     EnsureKey(ini, L"radio", L"cover_mode", L"cover");
     EnsureKey(ini, L"radio", L"extra_sources", L"1");
     EnsureKey(ini, L"touch", L"enabled", L"1");
-    EnsureKey(ini, L"gamepad", L"enabled", L"1");
+    EnsureKey(ini, L"gamepad", L"enabled", L"0");
     EnsureKey(ini, L"gamepad", L"modifier", L"LB");
     EnsureKey(ini, L"gamepad", L"play_pause", L"X");
     EnsureKey(ini, L"gamepad", L"controller", L"0");
@@ -120,7 +120,7 @@ void LoadSettings(const std::wstring& dir) {
     EnsureKey(ini, L"gamepad", L"idle_play_radio", L"1");
     EnsureKey(ini, L"gamepad", L"source_switch", L"1");
     EnsureKey(ini, L"gamepad", L"source_switch_hold_ms", L"700");
-    EnsureKey(ini, L"gamepad", L"launch_player", L"1");
+    EnsureKey(ini, L"gamepad", L"launch_player", L"0");
     EnsureKey(ini, L"gamepad", L"osd", L"1");
     EnsureKey(ini, L"gamepad", L"osd_ms", L"2000");
     WritePrivateProfileStringW(L"beta", L"touch", nullptr, ini.c_str());
@@ -163,7 +163,7 @@ void LoadSettings(const std::wstring& dir) {
             for (const wchar_t* p = buf; *p; ++p) out.push_back(*p < 128 ? static_cast<char>(*p) : '?');
             return out;
         };
-        g.enabled = Int(L"enabled", 1) != 0;
+        g.enabled = Int(L"enabled", 0) != 0;
         g.modifier = Str(L"modifier", L"LB");
         g.playPause = Str(L"play_pause", L"X");
         g.controller = Int(L"controller", 0) - 1;  // 1..4 in the file, slot 0..3 (or -1 = any) inside
@@ -179,7 +179,7 @@ void LoadSettings(const std::wstring& dir) {
         g.idlePlayRadio = Int(L"idle_play_radio", 1) != 0;
         g.sourceSwitch = Int(L"source_switch", 1) != 0;
         g.switchHoldMs = Int(L"source_switch_hold_ms", 700);
-        g.launchPlayer = Int(L"launch_player", 1) != 0;
+        g.launchPlayer = Int(L"launch_player", 0) != 0;
         g.osd = Int(L"osd", 1) != 0;
         g.osdMs = Int(L"osd_ms", 2000);
         Logf("SETTINGS gamepad enabled=%d modifier=%s play_pause=%s controller=%d poll_hz=%d stick=%d/%d%% step=%d%% repeat=%d/%dms "

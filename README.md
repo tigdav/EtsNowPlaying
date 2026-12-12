@@ -100,7 +100,7 @@ Documents\Euro Truck Simulator 2\EtsNowPlaying\EtsNowPlaying.ini
 | `[radio] cover_mode` | `cover` | `cover` = song covers, or the station logo when none is found. `logo` = always the station logo |
 | `[radio] extra_sources` | `1` | Use the optional file `EtsNowPlaying.sources.ini`. `0` = never |
 | `[touch] enabled` | `1` | Mouse buttons on the screen. `0` = off |
-| `[gamepad] enabled` | `1` | Gamepad media control. `0` = off. Buttons, thresholds and timings: see [docs/GAMEPAD.md](docs/GAMEPAD.md#settings) |
+| `[gamepad] enabled` | `0` | Gamepad media control, off by default. `1` = on. Buttons, thresholds and timings: see [docs/GAMEPAD.md](docs/GAMEPAD.md#settings) |
 
 > [!IMPORTANT]
 > For the gamepad to control the game's radio, remove the gamepad bindings from the radio controls in your
