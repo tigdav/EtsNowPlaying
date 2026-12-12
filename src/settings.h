@@ -20,6 +20,7 @@ struct GamepadSettings {
     bool radioControl = true;         // radio_control: commands may go to the game's radio
     bool idlePlayRadio = true;        // idle_play_radio: nothing to control -> play/pause switches the radio on
     bool sourceSwitch = true;         // source_switch: modifier + hold play_pause switches player <-> radio
+    bool launchPlayer = true;         // launch_player: switching to a closed Spotify starts it (minimized)
     int switchHoldMs = 700;           // source_switch_hold_ms: how long play_pause has to be held for the switch
     bool osd = true;                  // osd: volume indicator on the cabin screen
     int osdMs = 2000;                 // osd_ms

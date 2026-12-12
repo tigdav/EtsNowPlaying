@@ -30,6 +30,7 @@ if(MSVC)
 endif()
 
 add_library(EtsNowPlaying SHARED
+    src/player_launch.cpp
     src/plugin.cpp
     src/log.cpp
     src/sigscan.cpp

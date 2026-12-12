@@ -61,3 +61,17 @@ TEST(osd_source_notice) {
     OsdGetVolume(4100, 2000, o);
     CHECK(o.kind == VolumeOsd::Kind::Volume);
 }
+
+TEST(osd_source_pending) {
+    OsdClear();
+    VolumeOsd o;
+    OsdShowSource("SPOTIFY", false, 1000, true);
+    OsdGetVolume(1000, 2000, o);
+    CHECK(o.pending);
+    OsdShowSource("SPOTIFY", false, 2000);
+    OsdGetVolume(2000, 2000, o);
+    CHECK(!o.pending);
+    OsdShowSource("SPOTIFY", true, 3000, true);  // a failure is never "starting"
+    OsdGetVolume(3000, 2000, o);
+    CHECK(!o.pending);
+}

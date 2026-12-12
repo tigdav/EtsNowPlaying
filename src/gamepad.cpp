@@ -7,6 +7,7 @@
 #include "media.h"
 #include "media_router.h"
 #include "osd.h"
+#include "player_launch.h"
 #include "radio_input.h"
 #include "radio_tracker.h"
 #include "settings.h"
@@ -102,6 +103,13 @@ void RunSwitchStep(const SwitchStep& step, const MediaSnapshot& media) {
             case SwitchCommand::PausePlayer: MediaSendCommand(MediaCommand::Pause); break;
             case SwitchCommand::PlayPlayer: MediaSendCommand(MediaCommand::Play); break;
             case SwitchCommand::ToggleRadio: RadioInputPress(RadioControl::Toggle); break;
+            case SwitchCommand::LaunchPlayer:
+                PlayerFocusGuardArm(GetTickCount64(), 15000);
+                if (!PlayerLaunch(GetSettings().appFilter)) {
+                    RunSwitchStep(g_switcher.LaunchFailed(), media);  // "not available", the radio keeps playing
+                    return;
+                }
+                break;
         }
     }
     if (step.notice == SwitchNotice::None) return;
@@ -111,6 +119,7 @@ void RunSwitchStep(const SwitchStep& step, const MediaSnapshot& media) {
     switch (step.notice) {
         case SwitchNotice::ToRadio: OsdShowSource("RADIO", false, now); break;
         case SwitchNotice::ToPlayer: OsdShowSource(PlayerLabel(media), false, now); break;
+        case SwitchNotice::LaunchingPlayer: OsdShowSource(PlayerLabel(media), false, now, true); break;
         case SwitchNotice::RadioUnavailable: OsdShowSource("RADIO", true, now); break;
         case SwitchNotice::PlayerUnavailable: OsdShowSource(PlayerLabel(media), true, now); break;
         default: break;
@@ -175,6 +184,7 @@ void Tick() {
     const MediaSnapshot media = MediaGetSnapshot();
     const SourceState state = CurrentState(media);
     RunSwitchStep(g_switcher.Update(state, GetTickCount64()), media);
+    PlayerFocusGuard(GetTickCount64());
 }
 
 }  // namespace
@@ -213,7 +223,9 @@ void GamepadStart() {
     ro.radioControl = g.radioControl;
     ro.idlePlayRadio = g.idlePlayRadio;
     g_router = MediaRouter(ro);
-    g_switcher.Reset();
+    SwitchOptions so;
+    so.launchPlayer = g.launchPlayer;
+    g_switcher = SourceSwitcher(so);
     g_lastRadioActiveMs = 0;
     g_tick = 0;
     g_radioWarned = false;
@@ -241,10 +253,10 @@ void GamepadStart() {
     hooks.nowMs = [] { return static_cast<uint64_t>(GetTickCount64()); };
 
     const bool started = g_worker.Start(cfg, std::move(hooks));
-    Logf("GAMEPAD %s: modifier=%s play_pause=%s stick %.0f%%/%.0f%% repeat %u/%u ms, %u Hz, source switch %s (%u ms), radio input %s",
+    Logf("GAMEPAD %s: modifier=%s play_pause=%s stick %.0f%%/%.0f%% repeat %u/%u ms, %u Hz, source switch %s (%u ms, launch %s), radio input %s",
          started ? "started" : "not started", PadButtonsName(cfg.pad.modifier).c_str(), PadButtonsName(cfg.pad.playButton).c_str(),
          cfg.pad.activate * 100, cfg.pad.release * 100, cfg.pad.repeatDelayMs, cfg.pad.repeatIntervalMs, cfg.pollHz,
-         cfg.pad.sourceSwitch ? "on" : "off", cfg.pad.switchHoldMs, RadioInputRegistered() ? "registered" : "not registered (yet)");
+         cfg.pad.sourceSwitch ? "on" : "off", cfg.pad.switchHoldMs, g.launchPlayer ? "on" : "off", RadioInputRegistered() ? "registered" : "not registered (yet)");
 }
 
 void GamepadStop() {

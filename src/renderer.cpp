@@ -515,7 +515,7 @@ void Renderer::DrawVolumeOsd() {
         rt_->FillRectangle(D2D1::RectF(cx - 6, cy + 6, cx + 14, cy + 10), brush_.Get());
         FillTriangle(D2D1::Point2F(cx - 6, cy + 1), D2D1::Point2F(cx - 15, cy + 8), D2D1::Point2F(cx - 6, cy + 15));
         const float tx = x + 78, tw = w - 78 - 24;
-        Text(osd.failed ? L"Not available" : L"Source", tx, y + 10, tw, 22, 15, DWRITE_FONT_WEIGHT_SEMI_BOLD,
+        Text(osd.failed ? L"Not available" : osd.pending ? L"Starting" : L"Source", tx, y + 10, tw, 22, 15, DWRITE_FONT_WEIGHT_SEMI_BOLD,
              Rgb(accent_.r, accent_.g, accent_.b, 0.95f));
         Text(ToWide(osd.label), tx, y + 32, tw, 32, 24, DWRITE_FONT_WEIGHT_SEMI_BOLD, Rgb(1, 1, 1, osd.failed ? 0.6f : 0.95f));
         textAlpha_ = savedAlpha;

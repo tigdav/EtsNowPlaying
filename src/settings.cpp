@@ -87,6 +87,8 @@ void LoadSettings(const std::wstring& dir) {
                 ";     (a short press stays play/pause and counts when the button is let go).\r\n"
                 "source_switch=1\r\n"
                 "source_switch_hold_ms=700\r\n"
+                "; 1 = switching to Spotify while it is closed starts it minimized and resumes the last track.\r\n"
+                "launch_player=1\r\n"
                 "; Volume indicator on the cabin screen, shown for osd_ms milliseconds.\r\n"
                 "osd=1\r\n"
                 "osd_ms=2000\r\n";
@@ -118,6 +120,7 @@ void LoadSettings(const std::wstring& dir) {
     EnsureKey(ini, L"gamepad", L"idle_play_radio", L"1");
     EnsureKey(ini, L"gamepad", L"source_switch", L"1");
     EnsureKey(ini, L"gamepad", L"source_switch_hold_ms", L"700");
+    EnsureKey(ini, L"gamepad", L"launch_player", L"1");
     EnsureKey(ini, L"gamepad", L"osd", L"1");
     EnsureKey(ini, L"gamepad", L"osd_ms", L"2000");
     WritePrivateProfileStringW(L"beta", L"touch", nullptr, ini.c_str());
@@ -176,13 +179,14 @@ void LoadSettings(const std::wstring& dir) {
         g.idlePlayRadio = Int(L"idle_play_radio", 1) != 0;
         g.sourceSwitch = Int(L"source_switch", 1) != 0;
         g.switchHoldMs = Int(L"source_switch_hold_ms", 700);
+        g.launchPlayer = Int(L"launch_player", 1) != 0;
         g.osd = Int(L"osd", 1) != 0;
         g.osdMs = Int(L"osd_ms", 2000);
         Logf("SETTINGS gamepad enabled=%d modifier=%s play_pause=%s controller=%d poll_hz=%d stick=%d/%d%% step=%d%% repeat=%d/%dms "
-             "focus=%d paused=%d radio=%d idle_radio=%d osd=%d/%dms switch=%d/%dms",
+             "focus=%d paused=%d radio=%d idle_radio=%d osd=%d/%dms switch=%d/%dms launch=%d",
              g.enabled, g.modifier.c_str(), g.playPause.c_str(), g.controller + 1, g.pollHz, g.activatePercent, g.releasePercent,
              g.volumeStep, g.repeatDelayMs, g.repeatIntervalMs, g.requireFocus, g.ignoreWhenPaused, g.radioControl, g.idlePlayRadio,
-             g.osd, g.osdMs, g.sourceSwitch, g.switchHoldMs);
+             g.osd, g.osdMs, g.sourceSwitch, g.switchHoldMs, g.launchPlayer);
     }
 
     Logf("SETTINGS flip_vertical=%d auto_fit=%d app_filter='%s' cover_lookup=%d cover_mode=%s touch=%d", g_settings.flipVertical,
