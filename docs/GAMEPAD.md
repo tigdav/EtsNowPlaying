@@ -84,16 +84,16 @@ up (usually a few seconds; Spotify normally comes back paused on its last track)
 plays.
 
 - Spotify does not show up within 20 s, or cannot be started: the radio keeps playing, **Not available**.
-- Should a Spotify window come to the front anyway (first start, sign-in screen), the plugin minimizes it and gives the
-  game window the focus back, for 15 s after the launch. In exclusive fullscreen this may flicker once.
+- If a Spotify window comes to the front anyway (first start, sign-in screen), the plugin minimizes it and gives the
+  game window the focus back. This works for 15 s after the launch. In exclusive fullscreen this may flicker once.
 - If Spotify starts without a track to resume (new install, signed out), Play does nothing and the radio comes back on.
 - Only Spotify can be started, and only from its usual install locations; no path from the settings is ever run. With
   another `app_filter` the switch says **Not available**.
 
 ## Avoid double radio reactions
 
-The plugin sends radio commands through its own input device (SCS input SDK, "semantical" device) into the
-`semantical.radionext?0` & co. inputs that the game's `controls.sii` already has. If your controls *also* bind the
+The plugin sends radio commands through its own input device (a "semantical" device of the SCS input SDK) to the
+`semantical.radionext?0`, `semantical.radioprev?0`, … inputs that the game's `controls.sii` already has. If your controls *also* bind the
 gamepad to the radio, for example LB + right stick for the stations and LB + X for radio on/off, the game switches the
 radio as well while the plugin controls Spotify, and twice when the plugin controls the radio.
 
@@ -114,13 +114,13 @@ If you never bound the gamepad to the radio, there is nothing to do.
 2. Remove the gamepad binding from each of them. Keep the keyboard keys.
 3. Leave the game normally, so that it saves `controls.sii`.
 
-Clearing the bindings in the game's menu should give the same result as option B; it has not been tested with this
-plugin yet. If the radio still reacts twice, use option B or check the file as described in
+Clearing the bindings in the game's menu should give the same result as option B, but this has not been tested with
+this plugin yet. If the radio still reacts twice, use option B or check the file as described in
 [Troubleshooting](#troubleshooting).
 
 ### Option B: `tools/patch_controls.py` (needs Python 3)
 
-The script removes the joystick bindings (`joy.`, `joy2.`, … : gamepads, wheels and other controllers) from exactly
+The script removes the joystick bindings (`joy.`, `joy2.`, …: gamepads, wheels and other controllers) from exactly
 these five mixes and keeps the rest of the file byte for byte.
 
 1. Close the game (it writes `controls.sii` when it exits).
@@ -173,8 +173,8 @@ Section `[gamepad]` in `EtsNowPlaying.ini` (read at game start). Missing keys ar
 | `stick_activate` | `65` | Stick travel (%) that triggers a direction |
 | `stick_release` | `25` | Stick travel (%) under which the direction ends; must be below `stick_activate` |
 | `volume_step` | `5` | Music app volume per step, in % |
-| `repeat_delay_ms` | `400` | Volume repeats after holding this long |
-| `repeat_interval_ms` | `150` | ...then every this many ms |
+| `repeat_delay_ms` | `400` | Delay before the volume starts repeating |
+| `repeat_interval_ms` | `150` | Interval between the repeats |
 | `require_focus` | `1` | Only while the game window is in front |
 | `ignore_when_paused` | `1` | Not while the game is paused (menus, loading) |
 | `radio_control` | `1` | `0` = never send anything to the game's radio (and register no input device) |

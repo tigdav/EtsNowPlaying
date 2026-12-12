@@ -13,7 +13,7 @@ upstream 1.1.5.
 
 ### Added
 
-- Gamepad media control with any XInput controller (`[gamepad] enabled=1`): hold LB, then right stick up/down for the
+- Gamepad media control with an XInput controller (`[gamepad] enabled=1`): hold LB, then right stick up/down for the
   volume (repeats while held), left/right for previous/next and X for play/pause. Without LB the controller works as
   before. Buttons, thresholds and timings are settings. See [docs/GAMEPAD.md](docs/GAMEPAD.md).
 - Commands go to the source the cabin screen shows: the game's radio while it plays, otherwise the music app (also
