@@ -62,12 +62,16 @@ jobs:
         run: build\etsnp_tests.exe
 
       - name: Unit tests (patch_controls.py)
+        # Only where the script exists: a pull request branch for the original project has no tools/.
+        if: hashFiles('tools/test_patch_controls.py') != ''
         shell: cmd
         run: python tools\test_patch_controls.py
 
       - name: Package
         id: package
         shell: pwsh
+        env:
+          BUILD_REF: ${{ inputs.ref }}
         run: |
           # Text files are written as UTF-8 without BOM and with LF, so that `sha256sum -c` works on any system.
           function Write-Lines($path, $lines) {
@@ -76,11 +80,16 @@ jobs:
           $sha = (git rev-parse HEAD).Trim()
           $out = Join-Path (Get-Location) "out"
           New-Item -ItemType Directory $out | Out-Null
-          Copy-Item build\EtsNowPlaying.dll, LICENSE, THIRD_PARTY_NOTICES.md, tools\patch_controls.py $out
-          Copy-Item config\EtsNowPlaying.example.ini, docs\GAMEPAD.md, .github\release\INSTALL.txt $out
+          Copy-Item build\EtsNowPlaying.dll, LICENSE, THIRD_PARTY_NOTICES.md $out
+          # The fork's own files. A pull request branch for the original project has only some of them; in the fork's
+          # branches (they have INSTALL.txt) every one is required, so a release never misses a file.
+          $fork = Test-Path .github\release\INSTALL.txt
+          foreach ($f in "tools\patch_controls.py", "config\EtsNowPlaying.example.ini", "docs\GAMEPAD.md", ".github\release\INSTALL.txt") {
+            if ($fork -or (Test-Path $f)) { Copy-Item $f $out }
+          }
           Write-Lines "$out\BUILD-INFO.txt" @(
             "commit:   $sha"
-            "ref:      $env:GITHUB_REF"
+            "ref:      $(if ($env:BUILD_REF) { $env:BUILD_REF } else { $env:GITHUB_REF })"
             "run:      $env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID (attempt $env:GITHUB_RUN_ATTEMPT)"
             "runner:   $env:ImageOS $env:ImageVersion"
             "built by: build.bat (Visual Studio 2022, Release x64)"
